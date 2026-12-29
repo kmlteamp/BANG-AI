@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BẰNG AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#171717}
+button,input,textarea{font:inherit}
+button{cursor:pointer;border:0}
+.hidden{display:none!important}
+
+.auth{max-width:390px;margin:65px auto;padding:25px}
+.logo{text-align:center;font-size:30px;font-weight:bold;margin-bottom:8px}
+.sub{text-align:center;color:#888;margin-bottom:28px}
+input{width:100%;padding:14px;border:1px solid #ddd;border-radius:12px;margin:8px 0;outline:none;transition:border-color .15s;font-size:15px}
+input:focus{border-color:#171717}
+.primary{width:100%;background:#171717;color:white;padding:14px;border-radius:12px;margin-top:12px;font-weight:600;transition:background .15s;font-size:15px;cursor:pointer}
+.primary:hover{background:#333}
+.primary:active{transform:scale(.98)}
+.primary:disabled{background:#999;cursor:not-allowed;transform:none}
+.switch{text-align:center;color:#777;font-size:14px;margin-top:20px}
+.switch a{color:#111;font-weight:bold;cursor:pointer;text-decoration:underline}
+.error-box{background:#fee2e2;color:#b91c1c;padding:12px;border-radius:10px;font-size:13px;margin-top:12px;display:none;white-space:pre-line;line-height:1.5}
+.error-box.show{display:block}
+.success-box{background:#dcfce7;color:#166534;padding:12px;border-radius:10px;font-size:13px;margin-top:12px;display:none}
+.success-box.show{display:block}
+
+#app{height:100dvh;display:flex;flex-direction:column}
+header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;padding:0 15px;gap:14px;flex-shrink:0}
+.menuBtn{font-size:25px;background:#f3f3f3;border-radius:10px;width:42px;height:42px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.menuBtn:hover{background:#e5e5e5}
+.headerTitle{font-weight:bold;flex:1;position:relative}
+.status{display:block;color:#16a34a;font-size:11px;margin-top:4px}
+.status.offline{color:#b91c1c}
+#sidebar{position:fixed;z-index:5;left:-280px;top:0;bottom:0;width:270px;background:white;border-right:1px solid #eee;padding:18px;transition:.25s;box-shadow:2px 0 10px rgba(0,0,0,.05)}
+#sidebar.open{left:0}
+.sideTitle{font-weight:bold;font-size:20px;margin-bottom:25px;display:flex;justify-content:space-between;align-items:center}
+.sideBtn{display:block;width:100%;text-align:left;background:#f5f5f5;padding:14px;border-radius:10px;margin:8px 0;cursor:pointer}
+.sideBtn:hover{background:#eee}
+#messages{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:15px}
+.welcome{text-align:center;margin:auto;color:#888}
+.welcome h2{color:#171717}
+.bubble{padding:13px 16px;border-radius:17px;max-width:85%;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{align-self:flex-end;background:#eee}
+.ai{align-self:flex-start;border:1px solid #eee;background:#fff}
+.composer{display:flex;align-items:end;gap:8px;border:1px solid #ddd;border-radius:18px;margin:10px;padding:7px;flex-shrink:0}
+.composer:focus-within{border-color:#171717}
+.composer textarea{flex:1;border:0;outline:0;resize:none;padding:12px;max-height:120px;background:transparent}
+.send{background:#171717;color:white;border-radius:13px;width:43px;height:43px;font-size:22px;cursor:pointer}
+.send:hover{background:#333}
+.send:disabled{background:#ccc;cursor:not-allowed}
+.note{text-align:center;color:#aaa;font-size:10px;margin:0 0 12px}
+.panel{padding:25px;max-width:500px;margin:auto;width:100%}
+.panel h2{margin-top:0}
+.back{background:#f2f2f2;padding:10px 14px;border-radius:9px;cursor:pointer}
+.back:hover{background:#e5e5e5}
+#result{font-size:14px;margin-top:12px}
+.historyList{margin-top:15px}
+.historyItem{padding:12px;border:1px solid #eee;border-radius:10px;margin:6px 0;cursor:pointer}
+.historyItem:hover{background:#fafafa}
+.historyItem b{display:block;margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.historyItem small{color:#888}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid #ccc;border-top-color:#171717;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- ĐĂNG NHẬP -->
+<section id="login" class="auth">
+  <div class="logo">✦ BẰNG AI</div>
+  <div class="sub">Đăng nhập để tiếp tục</div>
+  <input id="loginName" placeholder="Tên tài khoản" autocomplete="username">
+  <input id="loginPass" type="password" placeholder="Mật khẩu" autocomplete="current-password">
+  <button class="primary" id="loginBtn" type="button">ĐĂNG NHẬP</button>
+  <div class="error-box" id="loginError"></div>
+  <div class="switch">Chưa có tài khoản? <a id="goRegister">Đăng ký</a></div>
+</section>
+
+<!-- ĐĂNG KÝ -->
+<section id="register" class="auth hidden">
+  <div class="logo">✦ BẰNG AI</div>
+  <div class="sub">Tạo tài khoản mới</div>
+  <input id="regName" placeholder="Tên tài khoản (ít nhất 3 ký tự)">
+  <input id="regPass" type="password" placeholder="Mật khẩu (ít nhất 8 ký tự)">
+  <input id="regConfirm" type="password" placeholder="Nhập lại mật khẩu">
+  <button class="primary" id="regBtn" type="button">TẠO TÀI KHOẢN</button>
+  <div class="error-box" id="regError"></div>
+  <div class="success-box" id="regSuccess"></div>
+  <div class="switch">Đã có tài khoản? <a id="goLogin">Đăng nhập</a></div>
+</section>
+
+<!-- MENU -->
+<aside id="sidebar">
+  <div class="sideTitle">
+    <span>BẰNG AI</span>
+    <button style="background:#f2f2f2;border-radius:8px;width:32px;height:32px;cursor:pointer" id="closeMenuBtn">×</button>
+  </div>
+  <button class="sideBtn" id="btnNewChat">＋ Chat mới</button>
+  <button class="sideBtn" id="btnHistory">◷ Lịch sử trò chuyện</button>
+  <button class="sideBtn" id="btnSettings">⚙ Cài đặt</button>
+  <button class="sideBtn" id="btnLogout">↪ Đăng xuất</button>
+</aside>
+
+<!-- CHAT -->
+<section id="app" class="hidden">
+  <header>
+    <button class="menuBtn" id="btnMenu">☰</button>
+    <div class="headerTitle">BẰNG AI <span class="status" id="status">● Trực tuyến</span></div>
+    <button class="menuBtn" id="btnNewChat2">＋</button>
+  </header>
+  <div id="messages">
+    <div class="welcome">
+      <h2>Xin chào 👋</h2>
+      <p>Tôi có thể giúp gì cho bạn hôm nay?</p>
+    </div>
+  </div>
+  <form class="composer" id="composerForm">
+    <textarea id="prompt" rows="1" placeholder="Nhắn tin cho BẰNG AI..."></textarea>
+    <button class="send" id="sendBtn" type="submit">↑</button>
+  </form>
+  <p class="note">BẰNG AI có thể mắc lỗi. Hãy kiểm tra thông tin quan trọng.</p>
+</section>
+
+<!-- CÀI ĐẶT -->
+<section id="settings" class="hidden panel">
+  <button class="back" id="btnBackSettings">← Quay lại</button>
+  <h2>⚙ Cài đặt</h2>
+  <h3>🎟 Kích hoạt bằng CODE</h3>
+  <p>Nhập mã kích hoạt của bạn.</p>
+  <input id="codeInput" placeholder="NHẬP CODE">
+  <button class="primary" id="btnRedeem" type="button">KÍCH HOẠT</button>
+  <p id="result"></p>
+  <hr style="margin:24px 0;border:0;border-top:1px solid #eee">
+  <h3>👤 Tài khoản</h3>
+  <p id="accountInfo" style="color:#555;font-size:14px;white-space:pre-line"></p>
+</section>
+
+<!-- LỊCH SỬ -->
+<section id="history" class="hidden panel">
+  <button class="back" id="btnBackHistory">← Quay lại</button>
+  <h2>◷ Lịch sử trò chuyện</h2>
+  <div id="historyList" class="historyList"></div>
+</section>
+
+<script>
+/* ============================================================
+   PHẦN 1: LOGIC THUẦN (KHÔNG PHỤ THUỘC SUPABASE)
+   ============================================================ */
+(function(){
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+  const log = (...a) => console.log('[BẰNG AI]', ...a);
+
+  window.__app = {
+    supabase: null,
+    currentUser: null,
+    currentSessionId: null
+  };
+
+  /* ---------- HIỂN THỊ ---------- */
+  window.showOnly = function(id){
+    ['login','register','app','settings','history'].forEach(x=>{
+      const el = $(x);
+      if(el) el.classList.add('hidden');
+    });
+    const target = $(id);
+    if(target) target.classList.remove('hidden');
+
+    const le = $('loginError'); if(le) le.classList.remove('show');
+    const re = $('regError');   if(re) re.classList.remove('show');
+    const rs = $('regSuccess'); if(rs) rs.classList.remove('show');
+  };
+  window.showLogin = () => window.showOnly('login');
+  window.showRegister = () => window.showOnly('register');
+  window.backChat = () => window.showOnly('app');
+
+  window.toggleMenu = function(){
+    $('sidebar').classList.toggle('open');
+  };
+
+  window.showError = function(id, msg){
+    const el = $(id);
+    if(!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    log('LỖI ['+id+']:', msg);
+  };
+  window.showSuccess = function(id, msg){
+    const el = $(id);
+    if(!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    log('OK ['+id+']:', msg);
+  };
+
+  /* ---------- CHUYỂN TÊN → EMAIL NỘI BỘ ---------- */
+  window.nameToEmail = function(name){
+    const clean = name
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g,'')
+      .replace(/đ/g,'d').replace(/Đ/g,'D')
+      .replace(/[^a-zA-Z0-9]/g,'')
+      .toLowerCase();
+    if(!clean) return null;
+    return clean + '@bangai.app';
+  };
+
+  /* ============================================================
+     ĐĂNG KÝ
+     ============================================================ */
+  window.register = async function(){
+    log('>>> Nút ĐĂNG KÝ được bấm');
+
+    const name    = $('regName').value.trim();
+    const pass    = $('regPass').value;
+    const confirm = $('regConfirm').value;
+
+    $('regError').classList.remove('show');
+    $('regSuccess').classList.remove('show');
+
+    if(name.length < 3){
+      return window.showError('regError','Tên tài khoản phải có ít nhất 3 ký tự.');
+    }
+    if(!/^[a-zA-Z0-9À-ỹ\s]+$/.test(name)){
+      return window.showError('regError','Tên chỉ được chứa chữ, số và khoảng trắng.');
+    }
+    if(pass.length < 8){
+      return window.showError('regError','Mật khẩu phải có ít nhất 8 ký tự.');
+    }
+    if(pass !== confirm){
+      return window.showError('regError','Mật khẩu nhập lại không khớp.');
+    }
+
+    const email = window.nameToEmail(name);
+    if(!email){
+      return window.showError('regError','Tên tài khoản phải chứa ít nhất một chữ cái hoặc số.');
+    }
+
+    /* Fallback localStorage */
+    if(!window.__app.supabase){
+      log('Supabase chưa sẵn sàng → dùng localStorage');
+      return fallbackRegister(name, pass, email);
+    }
+
+    const btn = $('regBtn');
+    btn.disabled = true;
+    const oldText = btn.textContent;
+    btn.innerHTML = '<span class="spinner"></span>Đang tạo...';
+
+    try {
+      log('Gọi signUp với email:', email);
+      const { data, error } = await window.__app.supabase.auth.signUp({
+        email: email,
+        password: pass,
+        options: { data: { display_name: name } }
+      });
+
+      log('signUp response:', data, error);
+
+      if(error){
+        let msg = error.message || 'Lỗi không xác định';
+        if(/already registered|already exists|User already/i.test(msg)){
+          msg = 'Tên tài khoản này đã được đăng ký. Vui lòng chọn tên khác.';
+        } else if(/Password should be/i.test(msg)){
+          msg = 'Mật khẩu quá yếu. Vui lòng dùng mật khẩu mạnh hơn.';
+        } else if(/invalid.*email|email.*invalid/i.test(msg)){
+          msg = 'Email nội bộ không hợp lệ. Thử tên khác (chỉ chữ và số).';
+        } else if(/rate limit|too many/i.test(msg)){
+          msg = 'Quá nhiều yêu cầu. Vui lòng đợi vài phút rồi thử lại.';
+        } else if(/confirm/i.test(msg)){
+          msg = 'Cần tắt "Confirm email" trong Supabase Dashboard.';
+        }
+        window.showError('regError','Đăng ký thất bại: ' + msg);
+        return;
+      }
+
+      if(!data || !data.user){
+        window.showError('regError','Không tạo được tài khoản. Vui lòng thử lại.');
+        return;
+      }
+
+      if(!data.session){
+        window.showError('regError',
+          'Tài khoản đã được tạo. Nhưng Supabase yêu cầu xác nhận email.\n' +
+          '→ Vào Supabase Dashboard → Authentication → Providers → Email\n' +
+          '→ TẮT "Confirm email" rồi thử đăng nhập lại.'
+        );
+        return;
+      }
+
+      window.__app.currentUser = data.user;
+      window.showSuccess('regSuccess','✓ Đăng ký thành công! Đang vào ứng dụng...');
+      setTimeout(() => {
+        window.showOnly('app');
+        window.updateStatus && window.updateStatus();
+      }, 500);
+
+    } catch(err){
+      log('Exception khi đăng ký:', err);
+      window.showError('regError','Lỗi kết nối: ' + (err.message || 'Không rõ nguyên nhân'));
+    } finally {
+      btn.disabled = false;
+      btn.textContent = oldText;
+    }
+  };
+
+  function fallbackRegister(name, pass, email){
+    try {
+      const users = JSON.parse(localStorage.getItem('bang_users') || '{}');
+      const key = name.toLowerCase();
+      if(users[key]){
+        window.showError('regError','Tên tài khoản này đã được đăng ký. Vui lòng chọn tên khác.');
+        return;
+      }
+      users[key] = { name, email, password: pass, createdAt: Date.now() };
+      localStorage.setItem('bang_users', JSON.stringify(users));
+      localStorage.setItem('bang_current_user', JSON.stringify(users[key]));
+
+      window.__app.currentUser = users[key];
+      window.showSuccess('regSuccess','✓ Đăng ký thành công (chế độ offline)!');
+      setTimeout(() => window.showOnly('app'), 500);
+    } catch(e){
+      window.showError('regError','Lỗi lưu tài khoản: ' + e.message);
+    }
+  }
+
+  /* ============================================================
+     ĐĂNG NHẬP
+     ============================================================ */
+  window.login = async function(){
+    log('>>> Nút ĐĂNG NHẬP được bấm');
+
+    const name = $('loginName').value.trim();
+    const pass = $('loginPass').value;
+    $('loginError').classList.remove('show');
+
+    if(!name || !pass){
+      return window.showError('loginError','Vui lòng nhập đầy đủ tên và mật khẩu.');
+    }
+
+    const email = window.nameToEmail(name);
+    if(!email){
+      return window.showError('loginError','Tên tài khoản không hợp lệ.');
+    }
+
+    if(!window.__app.supabase){
+      const users = JSON.parse(localStorage.getItem('bang_users') || '{}');
+      const key = name.toLowerCase();
+      if(users[key] && users[key].password === pass){
+        window.__app.currentUser = users[key];
+        localStorage.setItem('bang_current_user', JSON.stringify(users[key]));
+        window.showOnly('app');
+        return;
+      }
+      return window.showError('loginError','Sai tên tài khoản hoặc mật khẩu.');
+    }
+
+    const btn = $('loginBtn');
+    btn.disabled = true;
+    const oldText = btn.textContent;
+    btn.innerHTML = '<span class="spinner"></span>Đang đăng nhập...';
+
+    try {
+      const { data, error } = await window.__app.supabase.auth.signInWithPassword({
+        email: email,
+        password: pass
+      });
+      if(error){
+        log('signInWithPassword error:', error);
+        window.showError('loginError','Sai tên tài khoản hoặc mật khẩu.');
+        return;
+      }
+      window.__app.currentUser = data.user;
+      window.showOnly('app');
+      window.updateStatus && window.updateStatus();
+    } catch(err){
+      log('Exception khi đăng nhập:', err);
+      window.showError('loginError','Lỗi kết nối: ' + (err.message || 'Không rõ nguyên nhân'));
+    } finally {
+      btn.disabled = false;
+      btn.textContent = oldText;
+    }
+  };
+
+  /* ---------- ĐĂNG XUẤT ---------- */
+  window.logout = async function(){
+    try {
+      if(window.__app.supabase) await window.__app.supabase.auth.signOut();
+    } catch(e){ console.warn(e); }
+    localStorage.removeItem('bang_current_user');
+    window.__app.currentUser = null;
+    window.__app.currentSessionId = null;
+    $('sidebar').classList.remove('open');
+    window.showLogin();
+  };
+
+  /* ============================================================
+     CHAT, LỊCH SỬ, CÀI ĐẶT
+     ============================================================ */
+  window.newChat = function(){
+    window.__app.currentSessionId = null;
+    $('messages').innerHTML = '<div class="welcome"><h2>Xin chào 👋</h2><p>Bạn muốn bắt đầu điều gì?</p></div>';
+    $('sidebar').classList.remove('open');
+  };
+
+  window.showSettings = function(){
+    window.showOnly('settings');
+    $('sidebar').classList.remove('open');
+    const u = window.__app.currentUser;
+    $('accountInfo').textContent = u
+      ? `Tên: ${u.user_metadata?.display_name || u.name || '(chưa đặt)'}\nEmail nội bộ: ${u.email}`
+      : '';
+  };
+
+  window.updateStatus = async function(){
+    const el = $('status');
+    if(!window.__app.supabase){
+      el.textContent = '● Offline mode';
+      el.classList.add('offline');
+      return;
+    }
+    try {
+      const { error } = await window.__app.supabase.from('profiles').select('id').limit(1);
+      if(error) throw error;
+      el.textContent = '● Trực tuyến';
+      el.classList.remove('offline');
+    } catch(e){
+      el.textContent = '● Ngoại tuyến';
+      el.classList.add('offline');
+    }
+  };
+
+  window.redeemCode = async function(){
+    const code = $('codeInput').value.trim().toUpperCase();
+    const res = $('result');
+    if(!code){
+      res.textContent = 'Vui lòng nhập CODE.';
+      res.style.color = 'orange';
+      return;
+    }
+    if(!window.__app.supabase){
+      res.textContent = '✕ Cần kết nối máy chủ để kích hoạt.';
+      res.style.color = 'red';
+      return;
+    }
+    try {
+      const { data, error } = await window.__app.supabase
+        .from('activation_codes').select('*')
+        .eq('code', code).eq('used', false).maybeSingle();
+
+      if(error){
+        res.textContent = '✕ Lỗi: ' + error.message;
+        res.style.color = 'red';
+        return;
+      }
+      if(!data){
+        res.textContent = '✕ CODE không hợp lệ hoặc đã sử dụng.';
+        res.style.color = 'red';
+        return;
+      }
+      const u = window.__app.currentUser;
+      const { error: ue } = await window.__app.supabase
+        .from('activation_codes')
+        .update({ used: true, used_by: u?.id, used_at: new Date().toISOString() })
+        .eq('code', code);
+      if(ue){
+        res.textContent = '✕ Không thể kích hoạt: ' + ue.message;
+        res.style.color = 'red';
+        return;
+      }
+      res.textContent = '✓ Kích hoạt thành công!';
+      res.style.color = 'green';
+    } catch(e){
+      res.textContent = '✕ Lỗi: ' + e.message;
+      res.style.color = 'red';
+    }
+  };
+
+  window.showHistory = async function(){
+    $('sidebar').classList.remove('open');
+    window.showOnly('history');
+    const list = $('historyList');
+    list.innerHTML = '<p style="color:#888"><span class="spinner"></span>Đang tải...</p>';
+    if(!window.__app.supabase || !window.__app.currentUser?.id){
+      list.innerHTML = '<p style="color:#888">Bạn cần đăng nhập để xem lịch sử.</p>';
+      return;
+    }
+    try {
+      const { data, error } = await window.__app.supabase
+        .from('chat_sessions').select('*')
+        .eq('user_id', window.__app.currentUser.id)
+        .order('created_at', { ascending: false }).limit(50);
+      if(error){
+        list.innerHTML = `<p style="color:#b91c1c">Lỗi: ${error.message}</p>`;
+        return;
+      }
+      if(!data || data.length === 0){
+        list.innerHTML = '<p style="color:#888">Chưa có cuộc trò chuyện nào.</p>';
+        return;
+      }
+      list.innerHTML = '';
+      data.forEach(s => {
+        const d = document.createElement('div');
+        d.className = 'historyItem';
+        d.innerHTML = `<b>${escapeHtml(s.title || 'Cuộc trò chuyện')}</b>
+                       <small>${new Date(s.created_at).toLocaleString('vi-VN')}</small>`;
+        d.onclick = () => window.openSession(s.id);
+        list.appendChild(d);
+      });
+    } catch(e){
+      list.innerHTML = `<p style="color:#b91c1c">Lỗi: ${e.message}</p>`;
+    }
+  };
+
+  window.openSession = async function(sessionId){
+    if(!window.__app.supabase) return;
+    const { data, error } = await window.__app.supabase
+      .from('chat_messages').select('*')
+      .eq('session_id', sessionId).order('created_at', { ascending: true });
+    if(error){ alert('Không tải được tin nhắn: ' + error.message); return; }
+    window.__app.currentSessionId = sessionId;
+    $('messages').innerHTML = '';
+    data.forEach(m => window.addBubble(m.content, m.role === 'user' ? 'user' : 'ai'));
+    window.showOnly('app');
+  };
+
+  window.addBubble = function(text, type){
+    const b = document.createElement('div');
+    b.className = 'bubble ' + type;
+    b.textContent = text;
+    $('messages').appendChild(b);
+    $('messages').scrollTop = $('messages').scrollHeight;
+    return b;
+  };
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, c => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[c]));
+  }
+  window.escapeHtml = escapeHtml;
+
+  /* ============================================================
+     GỬI TIN NHẮN → GỌI EDGE FUNCTION "chat"
+     ============================================================ */
+  window.sendMessage = async function(e){
+    if(e) e.preventDefault();
+    const input = $('prompt');
+    const msg = input.value.trim();
+    if(!msg || !window.__app.currentUser) return;
+
+    input.value = '';
+    input.style.height = 'auto';
+    $('sendBtn').disabled = true;
+
+    if($('messages').querySelector('.welcome')) $('messages').innerHTML = '';
+    window.addBubble(msg, 'user');
+    const wait = window.addBubble('BẰNG AI đang viết...', 'ai');
+
+    try {
+      if(!window.__app.supabase) throw new Error('Chưa cấu hình Supabase');
+
+      /* Tạo session nếu chưa có */
+      if(!window.__app.currentSessionId){
+        const { data: sess, error: sessErr } = await window.__app.supabase
+          .from('chat_sessions')
+          .insert({ user_id: window.__app.currentUser.id, title: msg.slice(0,60) })
+          .select().single();
+        if(!sessErr && sess) window.__app.currentSessionId = sess.id;
+      }
+
+      /* Lưu tin nhắn user */
+      if(window.__app.currentSessionId){
+        await window.__app.supabase.from('chat_messages').insert({
+          session_id: window.__app.currentSessionId,
+          user_id: window.__app.currentUser.id,
+          role: 'user',
+          content: msg
+        });
+      }
+
+      /* Gọi Edge Function */
+      const { data, error } = await window.__app.supabase.functions.invoke('chat', {
+        body: { message: msg }
+      });
+
+      wait.remove();
+      if(error) throw new Error(error.message || 'Không thể kết nối AI');
+      if(!data?.answer) throw new Error('AI không trả lời');
+
+      const bubble = window.addBubble('', 'ai');
+      for(const ch of data.answer){
+        bubble.textContent += ch;
+        await new Promise(r => setTimeout(r, 12));
+      }
+
+      /* Lưu tin nhắn AI */
+      if(window.__app.currentSessionId){
+        await window.__app.supabase.from('chat_messages').insert({
+          session_id: window.__app.currentSessionId,
+          user_id: window.__app.currentUser.id,
+          role: 'assistant',
+          content: data.answer
+        });
+      }
+    } catch(err){
+      wait.remove();
+      const b = window.addBubble('Chưa kết nối được AI: ' + err.message, 'ai');
+      b.style.color = '#b91c1c';
+      console.error(err);
+    } finally {
+      $('sendBtn').disabled = false;
+    }
+  };
+
+  /* ============================================================
+     GẮN SỰ KIỆN
+     ============================================================ */
+  function bindEvents(){
+    log('Bắt đầu gắn sự kiện...');
+    const bind = (id, ev, fn) => {
+      const el = $(id);
+      if(!el){ console.warn('Không tìm thấy #' + id); return; }
+      el.addEventListener(ev, fn);
+    };
+
+    bind('loginBtn', 'click', () => window.login());
+    bind('regBtn',   'click', () => window.register());
+    bind('goRegister', 'click', () => window.showRegister());
+    bind('goLogin',    'click', () => window.showLogin());
+    bind('btnMenu',       'click', () => window.toggleMenu());
+    bind('closeMenuBtn',  'click', () => window.toggleMenu());
+    bind('btnNewChat',    'click', () => window.newChat());
+    bind('btnNewChat2',   'click', () => window.newChat());
+    bind('btnHistory',    'click', () => window.showHistory());
+    bind('btnSettings',   'click', () => window.showSettings());
+    bind('btnLogout',     'click', () => window.logout());
+    bind('btnBackSettings', 'click', () => window.backChat());
+    bind('btnBackHistory',  'click', () => window.backChat());
+    bind('btnRedeem', 'click', () => window.redeemCode());
+    bind('composerForm', 'submit', (e) => window.sendMessage(e));
+
+    const prompt = $('prompt');
+    if(prompt){
+      prompt.addEventListener('input', function(){
+        this.style.height = 'auto';
+        this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+      });
+      prompt.addEventListener('keydown', function(e){
+        if(e.key === 'Enter' && !e.shiftKey){
+          e.preventDefault();
+          $('composerForm').dispatchEvent(new Event('submit', { cancelable: true }));
+        }
+      });
+    }
+    log('Đã gắn sự kiện xong ✓');
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', bindEvents);
+  } else {
+    bindEvents();
+  }
+})();
+</script>
+
+<!-- ============================================================
+     PHẦN 2: KHỞI TẠO SUPABASE
+     ============================================================ -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="console.error('Không tải được Supabase SDK')"></script>
+<script>
+(function(){
+  'use strict';
+  const SUPABASE_URL = 'https://pshinbbaaonbkxfplopk.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_vqBvw8QlVTwPC5TBOwi-Eg_X1QVroyx';
+
+  function initSupabase(){
+    if(typeof window.supabase === 'undefined'){
+      console.warn('[BẰNG AI] Supabase SDK chưa sẵn sàng, thử lại sau 500ms');
+      setTimeout(initSupabase, 500);
+      return;
+    }
+    try {
+      window.__app.supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      console.log('[BẰNG AI] Supabase đã khởi tạo ✓');
+
+      window.__app.supabase.auth.getSession().then(({data:{session}})=>{
+        if(session){
+          window.__app.currentUser = session.user;
+          window.showOnly('app');
+          window.updateStatus && window.updateStatus();
+        }
+      }).catch(e => console.warn('getSession error:', e));
+
+      window.__app.supabase.auth.onAuthStateChange((event, session) => {
+        console.log('[BẰNG AI] Auth event:', event);
+        if(event === 'SIGNED_OUT') window.__app.currentUser = null;
+      });
+    } catch(e){
+      console.error('[BẰNG AI] Không khởi tạo được Supabase:', e);
+    }
+  }
+
+  if(document.readyState === 'complete') initSupabase();
+  else window.addEventListener('load', initSupabase);
+
+  setTimeout(() => {
+    try {
+      const u = localStorage.getItem('bang_current_user');
+      if(u && !window.__app.currentUser){
+        window.__app.currentUser = JSON.parse(u);
+        window.showOnly('app');
+      }
+    } catch(e){}
+  }, 300);
+})();
+</script>
+</body>
+</html>
