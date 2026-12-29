@@ -23,7 +23,7 @@ input:focus{border-color:#171717}
 .switch a{color:#111;font-weight:bold;cursor:pointer;text-decoration:underline}
 .error-box{background:#fee2e2;color:#b91c1c;padding:12px;border-radius:10px;font-size:13px;margin-top:12px;display:none;white-space:pre-line;line-height:1.5}
 .error-box.show{display:block}
-.success-box{background:#dcfce7;color:#166534;padding:12px;border-radius:10px;font-size:13px;margin-top:12px;display:none}
+.success-box{background:#dcfce7;color:#166534;padding:12px;border-radius:10px;font-size:13px;margin-top:12px;display:none;white-space:pre-line;line-height:1.5}
 .success-box.show{display:block}
 #app{height:100dvh;display:flex;flex-direction:column}
 header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;padding:0 15px;gap:14px;flex-shrink:0}
@@ -63,7 +63,7 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
 .back{display:inline-flex;align-items:center;gap:8px;background:#f2f2f2;padding:10px 14px;border-radius:9px;cursor:pointer;transition:background .15s}
 .back:hover{background:#e5e5e5}
 .back svg{width:16px;height:16px;stroke:#171717;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-#result{font-size:14px;margin-top:12px}
+#result{font-size:14px;margin-top:12px;white-space:pre-line}
 .historyList{margin-top:15px}
 .historyItem{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #eee;border-radius:10px;margin:6px 0;cursor:pointer;transition:background .15s}
 .historyItem:hover{background:#fafafa}
@@ -100,7 +100,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
   <symbol id="icon-ticket" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z"/><line x1="13" y1="5" x2="13" y2="19" stroke-dasharray="2 3"/></symbol>
   <symbol id="icon-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
   <symbol id="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
-  <symbol id="icon-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4" stroke-width="1.5"/></symbol>
   <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><circle cx="12" cy="8" r="0.5" fill="currentColor"/></symbol>
 </svg>
 
@@ -209,11 +208,9 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
   const $ = id => document.getElementById(id);
   const log = (...a) => console.log('[BẰNG AI]', ...a);
 
-  /* ============================================================
-     API KEY GROQ ĐÃ GẮN
-     ============================================================ */
-  const GROQ_API_KEY = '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';
-  const GROQ_MODEL = 'llama-3.3-70b-versatile';
+  /* API KEY + MODEL — sẽ được cập nhật từ bot_config */
+  let GROQ_API_KEY = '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';
+  let GROQ_MODEL = 'openai/gpt-oss-120b';
   const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
   const POINT_COST = 200;
   const INITIAL_POINTS = 50000;
@@ -278,9 +275,7 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
       badge.textContent = '💰 ' + window.formatPoints(window.__app.points);
       badge.classList.toggle('low', window.__app.points < POINT_COST);
     }
-    if(big){
-      big.textContent = window.formatPoints(window.__app.points);
-    }
+    if(big) big.textContent = window.formatPoints(window.__app.points);
     const resetInfo = $('resetInfo');
     if(resetInfo){
       const now = new Date();
@@ -348,6 +343,26 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
     }
   };
 
+  /* ===== REFRESH API KEY TỪ BOT_CONFIG ===== */
+  async function refreshApiConfig(){
+    if(!window.__app.supabase) return;
+    try {
+      const { data: apiKey, error: e1 } = await window.__app.supabase.rpc('get_groq_api_key');
+      if(!e1 && apiKey && apiKey.length > 10){
+        GROQ_API_KEY = apiKey;
+        log('Đã cập nhật API key từ bot_config');
+      }
+      const { data: model, error: e2 } = await window.__app.supabase.rpc('get_groq_model');
+      if(!e2 && model && model.length > 2){
+        GROQ_MODEL = model;
+        log('Đã cập nhật model:', model);
+      }
+    } catch(e){
+      log('Không refresh được config:', e.message);
+    }
+  }
+  window.refreshApiConfig = refreshApiConfig;
+
   /* ===== ĐĂNG KÝ ===== */
   window.register = async function(){
     log('>>> ĐĂNG KÝ');
@@ -398,6 +413,7 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
         window.showOnly('app');
         window.updateStatus && window.updateStatus();
         await window.loadPoints();
+        await refreshApiConfig();
       }, 1000);
     } catch(err){
       window.showError('regError','Lỗi kết nối: ' + (err.message || 'Không rõ'));
@@ -469,6 +485,7 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
       window.showOnly('app');
       window.updateStatus && window.updateStatus();
       await window.loadPoints();
+      await refreshApiConfig();
     } catch(err){
       window.showError('loginError','Lỗi kết nối: ' + (err.message || 'Không rõ'));
     } finally {
@@ -536,36 +553,26 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
       return;
     }
     try {
-      const { data, error } = await window.__app.supabase.rpc('redeem_code', { p_code: code });
+      /* Ưu tiên RPC full */
+      const { data, error } = await window.__app.supabase.rpc('redeem_code_full', { p_code: code });
+
       if(error){
-        const { data: row } = await window.__app.supabase
-          .from('activation_codes').select('*')
-          .eq('code', code).eq('used', false).maybeSingle();
-        if(!row){
-          res.textContent = '✕ CODE không hợp lệ hoặc đã sử dụng.';
-          res.style.color = 'red';
-          return;
-        }
-        const u = window.__app.currentUser;
-        const { error: upErr } = await window.__app.supabase
-          .from('activation_codes')
-          .update({ used: true, used_by: u?.id, used_at: new Date().toISOString() })
-          .eq('code', code);
-        if(upErr){
-          res.textContent = '✕ Không thể kích hoạt: ' + upErr.message;
-          res.style.color = 'red';
-          return;
-        }
-        res.textContent = '✓ Kích hoạt thành công!';
-        res.style.color = 'green';
+        res.textContent = '✕ Lỗi: ' + error.message;
+        res.style.color = 'red';
         return;
       }
-      const result = Array.isArray(data) ? data[0] : data;
-      if(result?.success){
-        res.textContent = '✓ ' + (result.message || 'Kích hoạt thành công!');
+
+      const row = Array.isArray(data) ? data[0] : data;
+      if(row?.success){
+        res.textContent = '✓ ' + (row.message || 'KẾT NỐI VỚI MÁY CHỦ THÀNH CÔNG!');
+        if(row.content) res.textContent += '\n📝 ' + row.content;
         res.style.color = 'green';
+
+        /* Refresh điểm sau khi nhận */
+        await window.loadPoints();
+        window.updatePointsUI();
       } else {
-        res.textContent = '✕ ' + (result?.message || 'CODE không hợp lệ.');
+        res.textContent = '✕ ' + (row?.message || 'CODE không hợp lệ hoặc đã sử dụng.');
         res.style.color = 'red';
       }
     } catch(e){
@@ -575,7 +582,7 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
   };
 
   /* ============================================================
-     SYSTEM PROMPT — HUẤN LUYỆN AI TRONG CODE
+     SYSTEM PROMPT
      ============================================================ */
   const SYSTEM_PROMPT = `Bạn là BANG AI — trợ lý trí tuệ nhân tạo thông minh, thân thiện và hài hước có duyên.
 
@@ -613,9 +620,11 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
 - Kết thúc bằng câu hỏi gợi mở khi phù hợp.`;
 
   /* ============================================================
-     GỌI GROQ API TRỰC TIẾP
+     GỌI GROQ API
      ============================================================ */
   async function callGroqAPI(message, history){
+    await refreshApiConfig(); // Refresh mỗi lần để lấy key mới nhất
+
     const messages = [{ role: 'system', content: SYSTEM_PROMPT }];
     for(const h of history.slice(-10)){
       if(h && (h.role === 'user' || h.role === 'assistant') && h.content){
@@ -699,7 +708,7 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
       add('Hệ thống điểm', false, '✕ ' + e.message);
     }
 
-    add('GROQ_API_KEY', true, '✓ Đã cấu hình');
+    add('GROQ_API_KEY', true, '✓ Đã cấu hình (từ bot_config)');
     add('GROQ_MODEL', true, `✓ ${GROQ_MODEL}`);
     add('Chi phí chat', true, `-${POINT_COST} điểm/tin`);
 
@@ -857,7 +866,7 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
       const b = window.addBubble(
         'Chưa kết nối được AI: ' + err.message +
         '\n\n💡 Gợi ý:\n' +
-        '1. Kiểm tra GROQ_API_KEY trong code\n' +
+        '1. Kiểm tra GROQ_API_KEY (dùng bot Telegram /thayapi)\n' +
         '2. Vào Cài đặt → Kiểm tra phiên bản\n' +
         '3. Đảm bảo key Groq còn hiệu lực',
         'ai'
@@ -942,6 +951,7 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
           window.showOnly('app');
           window.updateStatus && window.updateStatus();
           await window.loadPoints();
+          await window.refreshApiConfig && window.refreshApiConfig();
         }
       }).catch(e => console.warn('getSession error:', e));
 
