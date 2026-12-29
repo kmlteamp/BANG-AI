@@ -97,7 +97,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
 .points-card .label{font-size:13px;color:#78350f;margin-top:6px}
 .points-card .reset-info{font-size:11px;color:#78350f;margin-top:10px;opacity:.8}
 
-/* Thông báo kích hoạt code */
 .redeem-result {
   display: none;
   margin-top: 14px;
@@ -147,7 +146,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
   opacity: .9;
 }
 
-/* Toast thông báo cộng điểm */
 .points-toast {
   position: fixed;
   top: 20px;
@@ -309,22 +307,17 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
   <div id="historyList" class="historyList"></div>
 </section>
 
-<!-- Toast thông báo cộng điểm -->
 <div class="points-toast" id="pointsToast">
   <svg><use href="#icon-coin"/></svg>
   <span>Đã cộng <span class="amount" id="toastAmount">+0</span> điểm</span>
 </div>
 
 <script>
-/* ============================================================
-   PHẦN 1: LOGIC THUẦN
-   ============================================================ */
 (function(){
   'use strict';
   const $ = id => document.getElementById(id);
   const log = (...a) => console.log('[BẰNG AI]', ...a);
 
-  /* API KEY + MODEL — sẽ được cập nhật từ bot_config */
   let GROQ_API_KEY = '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';
   let GROQ_MODEL = 'openai/gpt-oss-120b';
   const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
@@ -338,7 +331,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
     currentSessionId: null,
     conversationHistory: [],
     points: INITIAL_POINTS,
-    isLocalMode: false,
     version: APP_VERSION
   };
 
@@ -373,13 +365,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
     return clean + '@gmail.com';
   };
 
-  /* ===== HỆ THỐNG ĐIỂM ===== */
-  function getTodayVN(){
-    const now = new Date();
-    const vn = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Ho_Chi_Minh' }));
-    return vn.getFullYear() + '-' + String(vn.getMonth()+1).padStart(2,'0') + '-' + String(vn.getDate()).padStart(2,'0');
-  }
-
   window.formatPoints = function(p){
     return Number(p || 0).toLocaleString('vi-VN');
   };
@@ -406,16 +391,8 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
   };
 
   window.loadPoints = async function(){
-    if(window.__app.isLocalMode || !window.__app.supabase || !window.__app.currentUser?.id){
-      const key = 'bang_points_' + (window.__app.currentUser?.name || window.__app.currentUser?.email || 'guest');
-      const saved = JSON.parse(localStorage.getItem(key) || '{}');
-      const today = getTodayVN();
-      if(saved.date !== today){
-        window.__app.points = INITIAL_POINTS;
-        localStorage.setItem(key, JSON.stringify({ points: INITIAL_POINTS, date: today }));
-      } else {
-        window.__app.points = saved.points ?? INITIAL_POINTS;
-      }
+    if(!window.__app.supabase || !window.__app.currentUser?.id){
+      window.__app.points = INITIAL_POINTS;
       window.updatePointsUI();
       return;
     }
@@ -434,15 +411,8 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
   };
 
   window.spendPoints = async function(amount){
-    if(window.__app.isLocalMode || !window.__app.supabase || !window.__app.currentUser?.id){
-      if(window.__app.points < amount){
-        return { success: false, points_left: window.__app.points, message: 'Không đủ điểm' };
-      }
-      window.__app.points -= amount;
-      const key = 'bang_points_' + (window.__app.currentUser?.name || window.__app.currentUser?.email || 'guest');
-      localStorage.setItem(key, JSON.stringify({ points: window.__app.points, date: getTodayVN() }));
-      window.updatePointsUI();
-      return { success: true, points_left: window.__app.points, message: 'OK' };
+    if(!window.__app.supabase || !window.__app.currentUser?.id){
+      return { success: false, points_left: 0, message: 'Chưa đăng nhập' };
     }
     try {
       const { data, error } = await window.__app.supabase.rpc('spend_points', { p_amount: amount });
@@ -459,9 +429,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
     }
   };
 
-  /* ============================================================
-     HIỆU ỨNG CỘNG ĐIỂM ĐẸP
-     ============================================================ */
   window.animatePointsAdded = function(amount, oldPoints, newPoints){
     const toast = $('pointsToast');
     const toastAmount = $('toastAmount');
@@ -507,7 +474,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
     }
   };
 
-  /* ===== REFRESH API KEY TỪ BOT_CONFIG ===== */
   async function refreshApiConfig(){
     if(!window.__app.supabase) return;
     try {
@@ -527,7 +493,7 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
   }
   window.refreshApiConfig = refreshApiConfig;
 
-  /* ===== ĐĂNG KÝ ===== */
+  /* ===== ĐĂNG KÝ — CHỈ SUPABASE AUTH ===== */
   window.register = async function(){
     log('>>> ĐĂNG KÝ');
     const name = $('regName').value.trim();
@@ -543,7 +509,10 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
 
     const email = window.nameToEmail(name);
     if(!email) return window.showError('regError','Tên phải có chữ hoặc số.');
-    if(!window.__app.supabase) return fallbackRegister(name, pass, email);
+    if(!window.__app.supabase) {
+      window.showError('regError', 'Chưa kết nối máy chủ. Vui lòng thử lại.');
+      return;
+    }
 
     const btn = $('regBtn');
     btn.disabled = true; const oldText = btn.textContent;
@@ -586,29 +555,7 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
     }
   };
 
-  function fallbackRegister(name, pass, email){
-    try {
-      const users = JSON.parse(localStorage.getItem('bang_users') || '{}');
-      const key = name.toLowerCase();
-      if(users[key]) return window.showError('regError','Tên đã được đăng ký.');
-      users[key] = { name, email, password: pass, createdAt: Date.now() };
-      localStorage.setItem('bang_users', JSON.stringify(users));
-      localStorage.setItem('bang_current_user', JSON.stringify(users[key]));
-      window.__app.currentUser = users[key];
-      window.__app.isLocalMode = true;
-      window.__app.points = INITIAL_POINTS;
-      localStorage.setItem('bang_points_' + name, JSON.stringify({ points: INITIAL_POINTS, date: getTodayVN() }));
-      window.showSuccess('regSuccess','✓ Đăng ký thành công! Nhận 50.000 điểm 🎁');
-      setTimeout(async () => {
-        window.showOnly('app');
-        await window.loadPoints();
-      }, 1000);
-    } catch(e){
-      window.showError('regError','Lỗi: ' + e.message);
-    }
-  }
-
-  /* ===== ĐĂNG NHẬP ===== */
+  /* ===== ĐĂNG NHẬP — CHỈ SUPABASE AUTH ===== */
   window.login = async function(){
     log('>>> ĐĂNG NHẬP');
     const name = $('loginName').value.trim();
@@ -619,18 +566,9 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
     const email = window.nameToEmail(name);
     if(!email) return window.showError('loginError','Tên không hợp lệ.');
 
-    if(!window.__app.supabase){
-      const users = JSON.parse(localStorage.getItem('bang_users') || '{}');
-      const key = name.toLowerCase();
-      if(users[key] && users[key].password === pass){
-        window.__app.currentUser = users[key];
-        window.__app.isLocalMode = true;
-        localStorage.setItem('bang_current_user', JSON.stringify(users[key]));
-        window.showOnly('app');
-        await window.loadPoints();
-        return;
-      }
-      return window.showError('loginError','Sai tên hoặc mật khẩu.');
+    if(!window.__app.supabase) {
+      window.showError('loginError', 'Chưa kết nối máy chủ. Vui lòng thử lại.');
+      return;
     }
 
     const btn = $('loginBtn');
@@ -659,7 +597,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
 
   window.logout = async function(){
     try { if(window.__app.supabase) await window.__app.supabase.auth.signOut(); } catch(e){}
-    localStorage.removeItem('bang_current_user');
     window.__app.currentUser = null;
     window.__app.currentSessionId = null;
     window.__app.conversationHistory = [];
@@ -703,9 +640,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
     }
   };
 
-  /* ============================================================
-     KÍCH HOẠT CODE — CÓ THÔNG BÁO + HIỆU ỨNG CỘNG ĐIỂM
-     ============================================================ */
   window.showRedeemResult = function(type, title, detail){
     const box = $('redeemResult');
     const icon = $('redeemIcon');
@@ -805,9 +739,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
     }
   };
 
-  /* ============================================================
-     SYSTEM PROMPT
-     ============================================================ */
   const SYSTEM_PROMPT = `Bạn là BANG AI — trợ lý trí tuệ nhân tạo thông minh, thân thiện và hài hước có duyên.
 
 ## TÍNH CÁCH
@@ -843,9 +774,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
 - Dùng bullet khi ≥ 3 ý. Dùng code block khi đưa code.
 - Kết thúc bằng câu hỏi gợi mở khi phù hợp.`;
 
-  /* ============================================================
-     GỌI GROQ API
-     ============================================================ */
   async function callGroqAPI(message, history){
     await refreshApiConfig();
 
@@ -889,9 +817,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
     return answer;
   }
 
-  /* ============================================================
-     KIỂM TRA PHIÊN BẢN
-     ============================================================ */
   window.runVersionCheck = async function(){
     const box = $('diagBox');
     box.classList.add('show');
@@ -942,7 +867,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
       '<p style="margin-top:12px;color:#666;font-size:12px">BANG AI phiên bản ' + window.__app.version + '.</p>';
   };
 
-  /* ===== LỊCH SỬ ===== */
   window.showHistory = async function(){
     $('sidebar').classList.remove('open');
     window.showOnly('history');
@@ -1011,14 +935,12 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
     }[c]));
   }
 
-  /* ===== GỬI TIN NHẮN ===== */
   window.sendMessage = async function(e){
     if(e) e.preventDefault();
     const input = $('prompt');
     const msg = input.value.trim();
     if(!msg || !window.__app.currentUser) return;
 
-    // Check điểm trước khi gửi
     if(window.__app.points < POINT_COST){
       const b = window.addBubble(
         '💰 Bạn đã hết điểm! Điểm sẽ được nạp lại 50.000 lúc 12h đêm giờ Việt Nam.\n' +
@@ -1033,13 +955,12 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
     input.style.height = 'auto';
     $('sendBtn').disabled = true;
 
-    // TRỪ ĐIỂM — quan trọng: phải check success
     const spendResult = await window.spendPoints(POINT_COST);
     if(!spendResult?.success){
       const b = window.addBubble('💰 ' + (spendResult?.message || 'Không đủ điểm'), 'ai');
       b.style.color = '#b91c1c';
       $('sendBtn').disabled = false;
-      return;  // ⬅️ QUAN TRỌNG: phải return
+      return;
     }
 
     if($('messages').querySelector('.welcome')) $('messages').innerHTML = '';
@@ -1104,7 +1025,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
     }
   };
 
-  /* ===== GẮN SỰ KIỆN ===== */
   function bindEvents(){
     log('Bắt đầu gắn sự kiện...');
     const bind = (id, ev, fn) => {
@@ -1208,17 +1128,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
 
   if(document.readyState === 'complete') initSupabase();
   else window.addEventListener('load', initSupabase);
-
-  setTimeout(() => {
-    try {
-      const u = localStorage.getItem('bang_current_user');
-      if(u && !window.__app.currentUser){
-        window.__app.currentUser = JSON.parse(u);
-        window.showOnly('app');
-        window.loadPoints && window.loadPoints();
-      }
-    } catch(e){}
-  }, 300);
 })();
 </script>
 </body>
