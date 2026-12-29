@@ -704,6 +704,7 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
       if(row?.success){
         let detail = '';
         if(row.turns) detail += '🎁 Bạn nhận được ' + window.formatTurns(row.turns) + ' lượt chat.\n';
+        if(row.total_turns) detail += '💬 Tổng lượt chat: ' + window.formatTurns(row.total_turns) + '\n';
         if(row.content) detail += '📝 ' + row.content + '\n';
         detail += 'Mã đã được kích hoạt thành công.';
         window.showRedeemResult('success', 'KÍCH HOẠT THÀNH CÔNG!', detail.trim());
