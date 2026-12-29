@@ -33,8 +33,14 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
 .headerTitle{font-weight:bold;flex:1;position:relative;display:flex;flex-direction:column}
 .status{display:block;color:#16a34a;font-size:11px;margin-top:4px;font-weight:normal}
 .status.offline{color:#b91c1c}
-.pointsBadge{display:inline-flex;align-items:center;gap:4px;background:#fef3c7;color:#92400e;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;margin-left:8px;vertical-align:middle}
+.pointsBadge{display:inline-flex;align-items:center;gap:4px;background:#fef3c7;color:#92400e;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;margin-left:8px;vertical-align:middle;transition:all .3s;position:relative}
 .pointsBadge.low{background:#fee2e2;color:#b91c1c}
+.pointsBadge.pulse{animation:badgePulse 1.2s ease-out}
+@keyframes badgePulse{
+  0%{transform:scale(1);background:#fef3c7}
+  30%{transform:scale(1.25);background:#86efac;color:#166534;box-shadow:0 0 20px rgba(22,163,74,.5)}
+  100%{transform:scale(1);background:#fef3c7}
+}
 #sidebar{position:fixed;z-index:5;left:-280px;top:0;bottom:0;width:270px;background:white;border-right:1px solid #eee;padding:18px;transition:.25s;box-shadow:2px 0 10px rgba(0,0,0,.05)}
 #sidebar.open{left:0}
 .sideTitle{font-weight:bold;font-size:20px;margin-bottom:25px;display:flex;justify-content:space-between;align-items:center}
@@ -79,8 +85,15 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
 .diag-row:last-child{border-bottom:0}
 .diag-ok{color:#16a34a;font-weight:600}
 .diag-fail{color:#b91c1c;font-weight:600}
-.points-card{background:linear-gradient(135deg,#fef3c7 0%,#fde68a 100%);border-radius:16px;padding:20px;text-align:center;margin-bottom:20px}
-.points-card .big{font-size:36px;font-weight:bold;color:#92400e;line-height:1}
+.points-card{background:linear-gradient(135deg,#fef3c7 0%,#fde68a 100%);border-radius:16px;padding:20px;text-align:center;margin-bottom:20px;transition:all .3s;position:relative;overflow:hidden}
+.points-card.flash{animation:cardFlash 1.5s ease-out}
+@keyframes cardFlash{
+  0%{background:linear-gradient(135deg,#fef3c7 0%,#fde68a 100%);transform:scale(1)}
+  30%{background:linear-gradient(135deg,#86efac 0%,#4ade80 100%);transform:scale(1.05);box-shadow:0 0 30px rgba(22,163,74,.4)}
+  100%{background:linear-gradient(135deg,#fef3c7 0%,#fde68a 100%);transform:scale(1)}
+}
+.points-card .big{font-size:36px;font-weight:bold;color:#92400e;line-height:1;transition:all .4s}
+.points-card.flash .big{color:#166534;transform:scale(1.15)}
 .points-card .label{font-size:13px;color:#78350f;margin-top:6px}
 .points-card .reset-info{font-size:11px;color:#78350f;margin-top:10px;opacity:.8}
 
@@ -133,6 +146,46 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
   font-size: 13px;
   opacity: .9;
 }
+
+/* Toast thông báo cộng điểm */
+.points-toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-100px);
+  background: linear-gradient(135deg,#16a34a 0%,#22c55e 100%);
+  color: white;
+  padding: 14px 22px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 10px 30px rgba(22,163,74,.4);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 100;
+  opacity: 0;
+  transition: all .4s cubic-bezier(.34,1.56,.64,1);
+  pointer-events: none;
+}
+.points-toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+.points-toast svg {
+  width: 22px; height: 22px;
+  stroke: white;
+  stroke-width: 2.5;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.points-toast .amount {
+  font-size: 18px;
+  background: rgba(255,255,255,.25);
+  padding: 2px 10px;
+  border-radius: 8px;
+}
 </style>
 </head>
 <body>
@@ -151,6 +204,7 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
   <symbol id="icon-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
   <symbol id="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
   <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><circle cx="12" cy="8" r="0.5" fill="currentColor"/></symbol>
+  <symbol id="icon-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h6M9 14h6"/></symbol>
 </svg>
 
 <section id="login" class="auth">
@@ -218,7 +272,7 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
 <section id="settings" class="hidden panel">
   <button class="back" id="btnBackSettings"><svg><use href="#icon-back"/></svg>Quay lại</button>
   <h2>⚙ Cài đặt</h2>
-  <div class="points-card">
+  <div class="points-card" id="pointsCard">
     <div class="big" id="pointsBig">50.000</div>
     <div class="label">ĐIỂM HIỆN CÓ</div>
     <div class="reset-info" id="resetInfo">Reset lúc 12h đêm giờ VN</div>
@@ -254,6 +308,12 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
   <h2>◷ Lịch sử trò chuyện</h2>
   <div id="historyList" class="historyList"></div>
 </section>
+
+<!-- Toast thông báo cộng điểm -->
+<div class="points-toast" id="pointsToast">
+  <svg><use href="#icon-coin"/></svg>
+  <span>Đã cộng <span class="amount" id="toastAmount">+0</span> điểm</span>
+</div>
 
 <script>
 /* ============================================================
@@ -396,6 +456,59 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
     } catch(e){
       log('Lỗi trừ điểm:', e.message);
       return { success: false, points_left: window.__app.points, message: e.message };
+    }
+  };
+
+  /* ============================================================
+     HIỆU ỨNG CỘNG ĐIỂM ĐẸP
+     ============================================================ */
+  window.animatePointsAdded = function(amount, oldPoints, newPoints){
+    // 1. Toast thông báo
+    const toast = $('pointsToast');
+    const toastAmount = $('toastAmount');
+    if(toast && toastAmount){
+      toastAmount.textContent = '+' + window.formatPoints(amount);
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // 2. Badge pulse
+    const badge = $('pointsBadge');
+    if(badge){
+      badge.classList.remove('pulse');
+      void badge.offsetWidth; // trigger reflow
+      badge.classList.add('pulse');
+    }
+
+    // 3. Points card flash (nếu đang ở Settings)
+    const card = $('pointsCard');
+    if(card){
+      card.classList.remove('flash');
+      void card.offsetWidth;
+      card.classList.add('flash');
+    }
+
+    // 4. Số điểm nhảy từ old → new
+    const big = $('pointsBig');
+    if(big && typeof oldPoints === 'number' && typeof newPoints === 'number'){
+      const duration = 1200;
+      const startTime = performance.now();
+      const diff = newPoints - oldPoints;
+
+      function tick(now){
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        // easeOutCubic
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(oldPoints + diff * eased);
+        big.textContent = window.formatPoints(current);
+        if(progress < 1){
+          requestAnimationFrame(tick);
+        } else {
+          big.textContent = window.formatPoints(newPoints);
+        }
+      }
+      requestAnimationFrame(tick);
     }
   };
 
@@ -596,7 +709,7 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
   };
 
   /* ============================================================
-     KÍCH HOẠT CODE — CÓ THÔNG BÁO
+     KÍCH HOẠT CODE — CÓ THÔNG BÁO + HIỆU ỨNG CỘNG ĐIỂM
      ============================================================ */
   window.showRedeemResult = function(type, title, detail){
     const box = $('redeemResult');
@@ -641,7 +754,10 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
       return;
     }
 
-    // 3. Hiển thị trạng thái đang xử lý
+    // 3. Lưu số điểm cũ để animate
+    const oldPoints = window.__app.points;
+
+    // 4. Hiển thị trạng thái đang xử lý
     window.showRedeemResult('loading', 'Đang kiểm tra CODE...', 'Vui lòng đợi trong giây lát.');
 
     const btn = $('btnRedeem');
@@ -674,6 +790,14 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
         await window.loadPoints();
         window.updatePointsUI();
 
+        // 5. HIỆU ỨNG CỘNG ĐIỂM ĐẸP
+        const newPoints = window.__app.points;
+        const added = newPoints - oldPoints;
+        if(added > 0){
+          window.animatePointsAdded(added, oldPoints, newPoints);
+        }
+
+        // Tự ẩn sau 8 giây
         setTimeout(() => {
           const box = $('redeemResult');
           if(box && box.classList.contains('success')){
