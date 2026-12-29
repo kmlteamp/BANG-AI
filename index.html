@@ -330,7 +330,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
   const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
   const POINT_COST = 200;
   const INITIAL_POINTS = 50000;
-  const MAX_POINTS_DISPLAY = 99999999; // 99.999.999
   const APP_VERSION = '1.0.0';
 
   window.__app = {
@@ -382,11 +381,7 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
   }
 
   window.formatPoints = function(p){
-    const n = Number(p || 0);
-    if(n > MAX_POINTS_DISPLAY){
-      return MAX_POINTS_DISPLAY.toLocaleString('vi-VN') + 'B';
-    }
-    return n.toLocaleString('vi-VN');
+    return Number(p || 0).toLocaleString('vi-VN');
   };
 
   window.updatePointsUI = function(){
@@ -468,7 +463,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
      HIỆU ỨNG CỘNG ĐIỂM ĐẸP
      ============================================================ */
   window.animatePointsAdded = function(amount, oldPoints, newPoints){
-    // 1. Toast thông báo
     const toast = $('pointsToast');
     const toastAmount = $('toastAmount');
     if(toast && toastAmount){
@@ -477,7 +471,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
       setTimeout(() => toast.classList.remove('show'), 3000);
     }
 
-    // 2. Badge pulse
     const badge = $('pointsBadge');
     if(badge){
       badge.classList.remove('pulse');
@@ -485,7 +478,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
       badge.classList.add('pulse');
     }
 
-    // 3. Points card flash
     const card = $('pointsCard');
     if(card){
       card.classList.remove('flash');
@@ -493,7 +485,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
       card.classList.add('flash');
     }
 
-    // 4. Số điểm nhảy từ old → new
     const big = $('pointsBig');
     if(big && typeof oldPoints === 'number' && typeof newPoints === 'number'){
       const duration = 1200;
@@ -1027,6 +1018,7 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
     const msg = input.value.trim();
     if(!msg || !window.__app.currentUser) return;
 
+    // Check điểm trước khi gửi
     if(window.__app.points < POINT_COST){
       const b = window.addBubble(
         '💰 Bạn đã hết điểm! Điểm sẽ được nạp lại 50.000 lúc 12h đêm giờ Việt Nam.\n' +
@@ -1041,12 +1033,13 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
     input.style.height = 'auto';
     $('sendBtn').disabled = true;
 
+    // TRỪ ĐIỂM — quan trọng: phải check success
     const spendResult = await window.spendPoints(POINT_COST);
     if(!spendResult?.success){
       const b = window.addBubble('💰 ' + (spendResult?.message || 'Không đủ điểm'), 'ai');
       b.style.color = '#b91c1c';
       $('sendBtn').disabled = false;
-      return;
+      return;  // ⬅️ QUAN TRỌNG: phải return
     }
 
     if($('messages').querySelector('.welcome')) $('messages').innerHTML = '';
