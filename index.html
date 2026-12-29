@@ -10,7 +10,6 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#1717
 button,input,textarea{font:inherit}
 button{cursor:pointer;border:0;background:transparent}
 .hidden{display:none!important}
-
 .auth{max-width:390px;margin:65px auto;padding:25px}
 .logo{text-align:center;font-size:30px;font-weight:bold;margin-bottom:8px}
 .sub{text-align:center;color:#888;margin-bottom:28px}
@@ -26,7 +25,6 @@ input:focus{border-color:#171717}
 .error-box.show{display:block}
 .success-box{background:#dcfce7;color:#166534;padding:12px;border-radius:10px;font-size:13px;margin-top:12px;display:none}
 .success-box.show{display:block}
-
 #app{height:100dvh;display:flex;flex-direction:column}
 header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;padding:0 15px;gap:14px;flex-shrink:0}
 .iconBtn{background:#f3f3f3;border-radius:10px;width:42px;height:42px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s}
@@ -60,14 +58,12 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
 .send:disabled{background:#ccc;cursor:not-allowed}
 .send svg{width:20px;height:20px;stroke:white;stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .note{text-align:center;color:#aaa;font-size:10px;margin:0 0 12px}
-
 .panel{padding:25px;max-width:500px;margin:auto;width:100%}
 .panel h2{margin-top:0}
 .back{display:inline-flex;align-items:center;gap:8px;background:#f2f2f2;padding:10px 14px;border-radius:9px;cursor:pointer;transition:background .15s}
 .back:hover{background:#e5e5e5}
 .back svg{width:16px;height:16px;stroke:#171717;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 #result{font-size:14px;margin-top:12px}
-
 .historyList{margin-top:15px}
 .historyItem{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #eee;border-radius:10px;margin:6px 0;cursor:pointer;transition:background .15s}
 .historyItem:hover{background:#fafafa}
@@ -75,28 +71,18 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
 .historyItem div{flex:1;min-width:0}
 .historyItem b{display:block;margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .historyItem small{color:#888}
-
 .spinner{display:inline-block;width:14px;height:14px;border:2px solid #ccc;border-top-color:#171717;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:6px}
 @keyframes spin{to{transform:rotate(360deg)}}
-
 .diag-box{background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:14px;margin-top:12px;font-size:13px;line-height:1.8;display:none}
 .diag-box.show{display:block}
 .diag-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #eee}
 .diag-row:last-child{border-bottom:0}
 .diag-ok{color:#16a34a;font-weight:600}
 .diag-fail{color:#b91c1c;font-weight:600}
-
 .points-card{background:linear-gradient(135deg,#fef3c7 0%,#fde68a 100%);border-radius:16px;padding:20px;text-align:center;margin-bottom:20px}
 .points-card .big{font-size:36px;font-weight:bold;color:#92400e;line-height:1}
 .points-card .label{font-size:13px;color:#78350f;margin-top:6px}
 .points-card .reset-info{font-size:11px;color:#78350f;margin-top:10px;opacity:.8}
-
-/* TRAINING */
-.train-btn{width:100%;background:linear-gradient(135deg,#7c3aed 0%,#a855f7 100%);color:white;padding:14px;border-radius:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;margin-top:12px}
-.train-btn:hover{opacity:.9}
-.train-btn svg{width:20px;height:20px;stroke:white;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.train-card{background:#f3e8ff;border:1px solid #d8b4fe;border-radius:12px;padding:16px;margin-top:12px;font-size:13px}
-.train-card .train-stats{display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px dashed #c4b5fd;font-weight:600;color:#6b21a8}
 </style>
 </head>
 <body>
@@ -116,7 +102,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
   <symbol id="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
   <symbol id="icon-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4" stroke-width="1.5"/></symbol>
   <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><circle cx="12" cy="8" r="0.5" fill="currentColor"/></symbol>
-  <symbol id="icon-brain" viewBox="0 0 24 24"><path d="M9.5 2A2.5 2.5 0 0 0 7 4.5v.5a2 2 0 0 0-2 2v.5a2 2 0 0 0-1 3.5 2 2 0 0 0 1 3.5v.5a2 2 0 0 0 2 2 2.5 2.5 0 0 0 2.5 2.5h.5V2h-.5zM14.5 2a2.5 2.5 0 0 1 2.5 2.5v.5a2 2 0 0 1 2 2v.5a2 2 0 0 1 1 3.5 2 2 0 0 1-1 3.5v.5a2 2 0 0 1-2 2 2.5 2.5 0 0 1-2.5 2.5H14V2h.5z"/></symbol>
 </svg>
 
 <section id="login" class="auth">
@@ -154,7 +139,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
   </div>
   <button class="sideBtn" id="btnNewChat"><svg><use href="#icon-plus"/></svg><span>Chat mới</span></button>
   <button class="sideBtn" id="btnHistory"><svg><use href="#icon-history"/></svg><span>Lịch sử trò chuyện</span></button>
-  <button class="sideBtn" id="btnTraining"><svg><use href="#icon-brain"/></svg><span>Huấn luyện AI</span></button>
   <button class="sideBtn" id="btnSettings"><svg><use href="#icon-settings"/></svg><span>Cài đặt</span></button>
   <button class="sideBtn" id="btnLogout"><svg><use href="#icon-logout"/></svg><span>Đăng xuất</span></button>
 </aside>
@@ -185,22 +169,18 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
 <section id="settings" class="hidden panel">
   <button class="back" id="btnBackSettings"><svg><use href="#icon-back"/></svg>Quay lại</button>
   <h2>⚙ Cài đặt</h2>
-
   <div class="points-card">
     <div class="big" id="pointsBig">50.000</div>
     <div class="label">ĐIỂM HIỆN CÓ</div>
     <div class="reset-info" id="resetInfo">Reset lúc 12h đêm giờ VN</div>
   </div>
-
   <h3>🔍 Kiểm tra phiên bản</h3>
   <p style="color:#666;font-size:13px">Kiểm tra phiên bản hiện tại của BANG AI.</p>
   <button class="back" id="btnVersion" type="button" style="width:100%;justify-content:center;font-weight:600">
     <svg><use href="#icon-info"/></svg>KIỂM TRA PHIÊN BẢN
   </button>
   <div class="diag-box" id="diagBox"></div>
-
   <hr style="margin:24px 0;border:0;border-top:1px solid #eee">
-
   <h3>🎟 Kích hoạt bằng CODE</h3>
   <p>Nhập mã kích hoạt của bạn.</p>
   <input id="codeInput" placeholder="NHẬP CODE">
@@ -209,9 +189,7 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
     KÍCH HOẠT
   </button>
   <p id="result"></p>
-
   <hr style="margin:24px 0;border:0;border-top:1px solid #eee">
-
   <h3>👤 Tài khoản</h3>
   <p id="accountInfo" style="color:#555;font-size:14px;white-space:pre-line"></p>
 </section>
@@ -220,38 +198,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
   <button class="back" id="btnBackHistory"><svg><use href="#icon-back"/></svg>Quay lại</button>
   <h2>◷ Lịch sử trò chuyện</h2>
   <div id="historyList" class="historyList"></div>
-</section>
-
-<section id="training" class="hidden panel">
-  <button class="back" id="btnBackTraining"><svg><use href="#icon-back"/></svg>Quay lại</button>
-  <h2>🧠 Huấn luyện AI</h2>
-  <p style="color:#666;font-size:13px">Dạy BANG AI những điều bạn muốn. Mỗi lần huấn luyện tốn <strong>200 điểm</strong>.</p>
-
-  <div class="train-card" id="trainCard">
-    <div style="font-weight:600;color:#6b21a8;margin-bottom:8px">📊 Thống kê huấn luyện</div>
-    <div class="train-stats">
-      <span>Tổng lần huấn luyện:</span>
-      <span id="trainCount">0</span>
-    </div>
-    <div class="train-stats">
-      <span>Điểm đã dùng:</span>
-      <span id="trainSpent">0</span>
-    </div>
-  </div>
-
-  <h3 style="margin-top:20px">📝 Nội dung huấn luyện</h3>
-  <p style="color:#666;font-size:13px">Nhập điều bạn muốn BANG AI ghi nhớ hoặc học.</p>
-  <textarea id="trainContent" placeholder="Ví dụ: Hãy trả lời ngắn gọn hơn. Hoặc: Tôi thích câu trả lời có ví dụ..." rows="4" style="width:100%;padding:14px;border:1px solid #ddd;border-radius:12px;font-size:15px;font-family:inherit;resize:vertical;outline:none"></textarea>
-
-  <button class="train-btn" id="btnTrain" type="button">
-    <svg><use href="#icon-brain"/></svg>
-    🧠 HUẤN LUYỆN AI (-200 điểm)
-  </button>
-
-  <div class="diag-box" id="trainResult"></div>
-
-  <h3 style="margin-top:24px">📚 Nội dung đã huấn luyện</h3>
-  <div id="trainList" style="margin-top:12px"></div>
 </section>
 
 <script>
@@ -264,14 +210,12 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
   const log = (...a) => console.log('[BẰNG AI]', ...a);
 
   /* ============================================================
-     ⚠️ GẮN API KEY GROQ TRỰC TIẾP
-     Thay YOUR_GROQ_API_KEY_HERE bằng key Groq của bạn
+     API KEY GROQ ĐÃ GẮN
      ============================================================ */
   const GROQ_API_KEY = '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';
   const GROQ_MODEL = 'llama-3.3-70b-versatile';
   const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
-  const POINT_COST = 200;          // Chat tốn 200 điểm
-  const TRAIN_COST = 200;          // Huấn luyện tốn 200 điểm
+  const POINT_COST = 200;
   const INITIAL_POINTS = 50000;
   const APP_VERSION = '1.0.0';
 
@@ -282,13 +226,11 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
     conversationHistory: [],
     points: INITIAL_POINTS,
     isLocalMode: false,
-    version: APP_VERSION,
-    training: [],              // Danh sách nội dung huấn luyện
-    trainingStats: { count: 0, spent: 0 }
+    version: APP_VERSION
   };
 
   window.showOnly = function(id){
-    ['login','register','app','settings','history','training'].forEach(x=>{
+    ['login','register','app','settings','history'].forEach(x=>{
       const el = $(x); if(el) el.classList.add('hidden');
     });
     const target = $(id); if(target) target.classList.remove('hidden');
@@ -318,9 +260,7 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
     return clean + '@gmail.com';
   };
 
-  /* ============================================================
-     HỆ THỐNG ĐIỂM
-     ============================================================ */
+  /* ===== HỆ THỐNG ĐIỂM ===== */
   function getTodayVN(){
     const now = new Date();
     const vn = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Ho_Chi_Minh' }));
@@ -368,7 +308,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
       window.updatePointsUI();
       return;
     }
-
     try {
       const { data, error } = await window.__app.supabase.rpc('get_user_points');
       if(error) throw error;
@@ -394,7 +333,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
       window.updatePointsUI();
       return { success: true, points_left: window.__app.points, message: 'OK' };
     }
-
     try {
       const { data, error } = await window.__app.supabase.rpc('spend_points', { p_amount: amount });
       if(error) throw error;
@@ -408,125 +346,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
       log('Lỗi trừ điểm:', e.message);
       return { success: false, points_left: window.__app.points, message: e.message };
     }
-  };
-
-  /* ============================================================
-     HỆ THỐNG HUẤN LUYỆN
-     ============================================================ */
-  function getTrainKey(){
-    return 'bang_training_' + (window.__app.currentUser?.name || window.__app.currentUser?.email || 'guest');
-  }
-
-  window.loadTraining = async function(){
-    try {
-      const saved = JSON.parse(localStorage.getItem(getTrainKey()) || '[]');
-      window.__app.training = Array.isArray(saved) ? saved : [];
-      window.__app.trainingStats = {
-        count: window.__app.training.length,
-        spent: window.__app.training.length * TRAIN_COST
-      };
-      renderTrainingList();
-    } catch(e){
-      window.__app.training = [];
-    }
-  };
-
-  window.saveTraining = function(){
-    localStorage.setItem(getTrainKey(), JSON.stringify(window.__app.training));
-  };
-
-  function renderTrainingList(){
-    const list = $('trainList');
-    if(!list) return;
-    if(window.__app.training.length === 0){
-      list.innerHTML = '<p style="color:#888;font-size:13px">Chưa có nội dung huấn luyện nào.</p>';
-    } else {
-      list.innerHTML = window.__app.training.map((t, i) => `
-        <div style="display:flex;justify-content:space-between;align-items:start;padding:12px;border:1px solid #e5e7eb;border-radius:10px;margin-bottom:8px;background:#fafafa">
-          <div style="flex:1;min-width:0;font-size:13px">
-            <div style="margin-bottom:4px">${escapeHtml(t.content).slice(0, 200)}</div>
-            <small style="color:#888">${new Date(t.createdAt).toLocaleString('vi-VN')}</small>
-          </div>
-          <button onclick="removeTraining(${i})" style="background:transparent;color:#b91c1c;padding:4px 8px;font-size:12px;cursor:pointer;flex-shrink:0">×</button>
-        </div>
-      `).join('');
-    }
-    const cnt = $('trainCount');
-    const spent = $('trainSpent');
-    if(cnt) cnt.textContent = window.__app.trainingStats.count;
-    if(spent) spent.textContent = window.formatPoints(window.__app.trainingStats.spent) + ' điểm';
-  }
-
-  window.removeTraining = function(idx){
-    if(idx < 0 || idx >= window.__app.training.length) return;
-    if(!confirm('Xóa nội dung huấn luyện này? Điểm không được hoàn lại.')) return;
-    window.__app.training.splice(idx, 1);
-    window.__app.trainingStats.count = window.__app.training.length;
-    window.__app.trainingStats.spent = window.__app.training.length * TRAIN_COST;
-    window.saveTraining();
-    renderTrainingList();
-  };
-
-  window.showTraining = function(){
-    window.showOnly('training');
-    $('sidebar').classList.remove('open');
-    window.loadTraining();
-    $('trainContent').value = '';
-    $('trainResult').classList.remove('show');
-  };
-
-  window.trainAI = async function(){
-    const content = $('trainContent').value.trim();
-    const resultBox = $('trainResult');
-    if(!content){
-      resultBox.classList.add('show');
-      resultBox.innerHTML = '<p style="color:#b91c1c">❌ Vui lòng nhập nội dung huấn luyện.</p>';
-      return;
-    }
-    if(content.length < 5){
-      resultBox.classList.add('show');
-      resultBox.innerHTML = '<p style="color:#b91c1c">❌ Nội dung quá ngắn (≥ 5 ký tự).</p>';
-      return;
-    }
-
-    /* Kiểm tra đủ điểm */
-    if(window.__app.points < TRAIN_COST){
-      resultBox.classList.add('show');
-      resultBox.innerHTML = '<p style="color:#b91c1c">❌ Không đủ điểm. Cần ' + TRAIN_COST + ' điểm. Còn lại: ' + window.formatPoints(window.__app.points) + '</p>';
-      return;
-    }
-
-    const btn = $('btnTrain');
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spinner"></span>Đang huấn luyện...';
-
-    /* Trừ điểm */
-    const spendResult = await window.spendPoints(TRAIN_COST);
-    if(!spendResult?.success){
-      btn.disabled = false;
-      btn.innerHTML = '<svg><use href="#icon-brain"/></svg> 🧠 HUẤN LUYỆN AI (-200 điểm)';
-      resultBox.classList.add('show');
-      resultBox.innerHTML = '<p style="color:#b91c1c">❌ ' + (spendResult?.message || 'Không đủ điểm') + '</p>';
-      return;
-    }
-
-    /* Lưu nội dung huấn luyện */
-    window.__app.training.push({
-      content: content,
-      createdAt: new Date().toISOString()
-    });
-    window.__app.trainingStats.count = window.__app.training.length;
-    window.__app.trainingStats.spent = window.__app.training.length * TRAIN_COST;
-    window.saveTraining();
-
-    btn.disabled = false;
-    btn.innerHTML = '<svg><use href="#icon-brain"/></svg> 🧠 HUẤN LUYỆN AI (-200 điểm)';
-    $('trainContent').value = '';
-    resultBox.classList.add('show');
-    resultBox.innerHTML = '<p style="color:#16a34a">✓ Đã huấn luyện thành công! BANG AI sẽ ghi nhớ điều này.</p>';
-    renderTrainingList();
-
-    log('Đã huấn luyện:', content);
   };
 
   /* ===== ĐĂNG KÝ ===== */
@@ -579,7 +398,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
         window.showOnly('app');
         window.updateStatus && window.updateStatus();
         await window.loadPoints();
-        await window.loadTraining();
       }, 1000);
     } catch(err){
       window.showError('regError','Lỗi kết nối: ' + (err.message || 'Không rõ'));
@@ -604,7 +422,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
       setTimeout(async () => {
         window.showOnly('app');
         await window.loadPoints();
-        await window.loadTraining();
       }, 1000);
     } catch(e){
       window.showError('regError','Lỗi: ' + e.message);
@@ -631,7 +448,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
         localStorage.setItem('bang_current_user', JSON.stringify(users[key]));
         window.showOnly('app');
         await window.loadPoints();
-        await window.loadTraining();
         return;
       }
       return window.showError('loginError','Sai tên hoặc mật khẩu.');
@@ -653,7 +469,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
       window.showOnly('app');
       window.updateStatus && window.updateStatus();
       await window.loadPoints();
-      await window.loadTraining();
     } catch(err){
       window.showError('loginError','Lỗi kết nối: ' + (err.message || 'Không rõ'));
     } finally {
@@ -668,7 +483,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
     window.__app.currentSessionId = null;
     window.__app.conversationHistory = [];
     window.__app.points = INITIAL_POINTS;
-    window.__app.training = [];
     $('sidebar').classList.remove('open');
     window.showLogin();
   };
@@ -761,16 +575,15 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
   };
 
   /* ============================================================
-     GỌI GROQ API
+     SYSTEM PROMPT — HUẤN LUYỆN AI TRONG CODE
      ============================================================ */
-  function buildSystemPrompt(){
-    let prompt = `Bạn là BANG AI — trợ lý trí tuệ nhân tạo thông minh, thân thiện và hài hước có duyên.
+  const SYSTEM_PROMPT = `Bạn là BANG AI — trợ lý trí tuệ nhân tạo thông minh, thân thiện và hài hước có duyên.
 
 ## TÍNH CÁCH
 - Xưng "mình", gọi người dùng là "bạn". Giọng như bạn thân am hiểu công nghệ.
 - Thông minh nhưng khiêm tốn: tự tin khi chắc chắn, thẳng thắn khi không biết.
 - Hài hước đúng lúc, nghiêm túc khi vấn đề nhạy cảm.
-- KHÔNG máy móc, KHÔNG sáo rỗng.
+- KHÔNG máy móc, KHÔNG sáo rỗng kiểu "Là một AI, tôi...".
 - Dùng emoji 😄 khi vui, tối đa 2-3 emoji/câu trả lời.
 
 ## KIẾN THỨC
@@ -781,6 +594,10 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
 - Lập trình: HTML, CSS, JavaScript, React, Node.js, Python, SQL.
 - Backend: Supabase, REST API, Edge Functions, authentication, RLS.
 - Phân tích yêu cầu, debug, viết nội dung, toán học.
+
+## BỘ NHỚ
+- Bạn được cung cấp lịch sử hội thoại (tối đa 10 tin).
+- Dùng thông tin cũ khi phù hợp. KHÔNG bịa đã nhớ nếu không có trong lịch sử.
 
 ## QUY TẮC
 1. Luôn xưng BANG AI khi giới thiệu.
@@ -795,25 +612,11 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
 - Dùng bullet khi ≥ 3 ý. Dùng code block khi đưa code.
 - Kết thúc bằng câu hỏi gợi mở khi phù hợp.`;
 
-    /* Thêm nội dung huấn luyện từ user */
-    if(window.__app.training && window.__app.training.length > 0){
-      prompt += `\n\n## NỘI DUNG ĐÃ ĐƯỢC HUẤN LUYỆN BỞI NGƯỜI DÙNG\n`;
-      prompt += `Người dùng đã dạy bạn những điều sau — hãy ghi nhớ và áp dụng:\n`;
-      window.__app.training.forEach((t, i) => {
-        prompt += `\n${i+1}. ${t.content}`;
-      });
-      prompt += `\n\nHãy áp dụng những điều trên khi trả lời.`;
-    }
-
-    return prompt;
-  }
-
+  /* ============================================================
+     GỌI GROQ API TRỰC TIẾP
+     ============================================================ */
   async function callGroqAPI(message, history){
-    if(!GROQ_API_KEY || GROQ_API_KEY === 'YOUR_GROQ_API_KEY_HERE'){
-      throw new Error('Chưa cấu hình GROQ_API_KEY trong code. Thay YOUR_GROQ_API_KEY_HERE bằng key Groq của bạn.');
-    }
-
-    const messages = [{ role: 'system', content: buildSystemPrompt() }];
+    const messages = [{ role: 'system', content: SYSTEM_PROMPT }];
     for(const h of history.slice(-10)){
       if(h && (h.role === 'user' || h.role === 'assistant') && h.content){
         messages.push({ role: h.role, content: h.content });
@@ -896,19 +699,14 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
       add('Hệ thống điểm', false, '✕ ' + e.message);
     }
 
-    const hasKey = GROQ_API_KEY && GROQ_API_KEY !== 'YOUR_GROQ_API_KEY_HERE';
-    add('GROQ_API_KEY', hasKey ? true : false,
-        hasKey ? '✓ Đã cấu hình' : '✕ Chưa gắn key vào code');
+    add('GROQ_API_KEY', true, '✓ Đã cấu hình');
     add('GROQ_MODEL', true, `✓ ${GROQ_MODEL}`);
     add('Chi phí chat', true, `-${POINT_COST} điểm/tin`);
-    add('Chi phí huấn luyện', true, `-${TRAIN_COST} điểm/lần`);
-    add('Nội dung huấn luyện', true, `${window.__app.training.length} mục`);
 
     box.innerHTML =
       '<p style="font-weight:600;margin-bottom:10px">Phiên bản hiện tại: <span style="color:#16a34a">v' + window.__app.version + '</span></p>' +
       rows.join('') +
-      '<p style="margin-top:12px;color:#666;font-size:12px">' +
-      'BANG AI phiên bản ' + window.__app.version + '.</p>';
+      '<p style="margin-top:12px;color:#666;font-size:12px">BANG AI phiên bản ' + window.__app.version + '.</p>';
   };
 
   /* ===== LỊCH SỬ ===== */
@@ -1089,15 +887,12 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
     bind('btnNewChat',    'click', () => window.newChat());
     bind('btnNewChat2',   'click', () => window.newChat());
     bind('btnHistory',    'click', () => window.showHistory());
-    bind('btnTraining',   'click', () => window.showTraining());
     bind('btnSettings',   'click', () => window.showSettings());
     bind('btnLogout',     'click', () => window.logout());
     bind('btnBackSettings', 'click', () => window.backChat());
     bind('btnBackHistory',  'click', () => window.backChat());
-    bind('btnBackTraining', 'click', () => window.backChat());
     bind('btnRedeem', 'click', () => window.redeemCode());
     bind('btnVersion', 'click', () => window.runVersionCheck());
-    bind('btnTrain', 'click', () => window.trainAI());
     bind('composerForm', 'submit', (e) => window.sendMessage(e));
 
     const prompt = $('prompt');
@@ -1124,9 +919,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
 })();
 </script>
 
-<!-- ============================================================
-     PHẦN 2: KHỞI TẠO SUPABASE
-     ============================================================ -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="console.error('Không tải được Supabase SDK')"></script>
 <script>
 (function(){
@@ -1150,7 +942,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
           window.showOnly('app');
           window.updateStatus && window.updateStatus();
           await window.loadPoints();
-          await window.loadTraining();
         }
       }).catch(e => console.warn('getSession error:', e));
 
@@ -1173,7 +964,6 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
         window.__app.currentUser = JSON.parse(u);
         window.showOnly('app');
         window.loadPoints && window.loadPoints();
-        window.loadTraining && window.loadTraining();
       }
     } catch(e){}
   }, 300);
