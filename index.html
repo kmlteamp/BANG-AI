@@ -83,6 +83,56 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
 .points-card .big{font-size:36px;font-weight:bold;color:#92400e;line-height:1}
 .points-card .label{font-size:13px;color:#78350f;margin-top:6px}
 .points-card .reset-info{font-size:11px;color:#78350f;margin-top:10px;opacity:.8}
+
+/* Thông báo kích hoạt code */
+.redeem-result {
+  display: none;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-line;
+  align-items: flex-start;
+  gap: 10px;
+}
+.redeem-result.show { display: flex; }
+.redeem-result svg {
+  width: 20px; height: 20px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  stroke-width: 2.2;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.redeem-result.success {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+.redeem-result.success svg { stroke: #16a34a; }
+.redeem-result.error {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+}
+.redeem-result.error svg { stroke: #b91c1c; }
+.redeem-result.loading {
+  background: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+}
+.redeem-result.loading svg { stroke: #6b7280; animation: spin 1s linear infinite; }
+.redeem-result .rr-title {
+  font-weight: 700;
+  display: block;
+  margin-bottom: 4px;
+}
+.redeem-result .rr-detail {
+  font-size: 13px;
+  opacity: .9;
+}
 </style>
 </head>
 <body>
@@ -187,7 +237,13 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
     <svg width="18" height="18" style="stroke:white;stroke-width:2;fill:none"><use href="#icon-ticket"/></svg>
     KÍCH HOẠT
   </button>
-  <p id="result"></p>
+  <div class="redeem-result" id="redeemResult" role="status" aria-live="polite">
+    <svg id="redeemIcon"><use href="#icon-info"/></svg>
+    <div>
+      <span class="rr-title" id="redeemTitle"></span>
+      <span class="rr-detail" id="redeemDetail"></span>
+    </div>
+  </div>
   <hr style="margin:24px 0;border:0;border-top:1px solid #eee">
   <h3>👤 Tài khoản</h3>
   <p id="accountInfo" style="color:#555;font-size:14px;white-space:pre-line"></p>
@@ -539,45 +595,100 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
     }
   };
 
+  /* ============================================================
+     KÍCH HOẠT CODE — CÓ THÔNG BÁO
+     ============================================================ */
+  window.showRedeemResult = function(type, title, detail){
+    const box = $('redeemResult');
+    const icon = $('redeemIcon');
+    const titleEl = $('redeemTitle');
+    const detailEl = $('redeemDetail');
+    if(!box) return;
+
+    box.className = 'redeem-result show ' + type;
+
+    const iconMap = {
+      success: '#icon-check',
+      error:   '#icon-close',
+      loading: '#icon-info'
+    };
+    icon.innerHTML = '<use href="' + (iconMap[type] || '#icon-info') + '"/>';
+
+    titleEl.textContent = title || '';
+    detailEl.textContent = detail || '';
+    detailEl.style.display = detail ? 'block' : 'none';
+  };
+
   window.redeemCode = async function(){
-    const code = $('codeInput').value.trim().toUpperCase();
-    const res = $('result');
+    const codeInput = $('codeInput');
+    const code = codeInput.value.trim().toUpperCase();
+
+    // 1. Kiểm tra nhập
     if(!code){
-      res.textContent = 'Vui lòng nhập CODE.';
-      res.style.color = 'orange';
+      window.showRedeemResult('error', 'Chưa nhập CODE', 'Vui lòng nhập mã kích hoạt của bạn.');
+      codeInput.focus();
       return;
     }
+    if(code.length < 4){
+      window.showRedeemResult('error', 'CODE quá ngắn', 'Mã kích hoạt phải có ít nhất 4 ký tự.');
+      codeInput.focus();
+      return;
+    }
+
+    // 2. Kiểm tra kết nối
     if(!window.__app.supabase){
-      res.textContent = '✕ Cần kết nối máy chủ.';
-      res.style.color = 'red';
+      window.showRedeemResult('error', 'Chưa kết nối máy chủ', 'Vui lòng kiểm tra mạng và thử lại.');
       return;
     }
+
+    // 3. Hiển thị trạng thái đang xử lý
+    window.showRedeemResult('loading', 'Đang kiểm tra CODE...', 'Vui lòng đợi trong giây lát.');
+
+    const btn = $('btnRedeem');
+    if(btn){ btn.disabled = true; }
+
     try {
-      /* Ưu tiên RPC full */
       const { data, error } = await window.__app.supabase.rpc('redeem_code_full', { p_code: code });
 
       if(error){
-        res.textContent = '✕ Lỗi: ' + error.message;
-        res.style.color = 'red';
+        let msg = error.message || 'Lỗi không xác định';
+        if(/does not exist|schema cache/i.test(msg)){
+          msg = 'Máy chủ chưa cấu hình chức năng kích hoạt. Liên hệ quản trị viên.';
+        } else if(/permission denied/i.test(msg)){
+          msg = 'Không có quyền truy cập. Liên hệ quản trị viên.';
+        }
+        window.showRedeemResult('error', 'Không thể kích hoạt', msg);
         return;
       }
 
       const row = Array.isArray(data) ? data[0] : data;
-      if(row?.success){
-        res.textContent = '✓ ' + (row.message || 'KẾT NỐI VỚI MÁY CHỦ THÀNH CÔNG!');
-        if(row.content) res.textContent += '\n📝 ' + row.content;
-        res.style.color = 'green';
 
-        /* Refresh điểm sau khi nhận */
+      if(row?.success){
+        let detail = '';
+        if(row.points) detail += '🎁 Bạn nhận được ' + window.formatPoints(row.points) + ' điểm.\n';
+        if(row.content) detail += '📝 ' + row.content + '\n';
+        detail += 'Mã đã được kích hoạt thành công.';
+        window.showRedeemResult('success', 'KÍCH HOẠT THÀNH CÔNG!', detail.trim());
+
+        codeInput.value = '';
         await window.loadPoints();
         window.updatePointsUI();
+
+        setTimeout(() => {
+          const box = $('redeemResult');
+          if(box && box.classList.contains('success')){
+            box.classList.remove('show');
+          }
+        }, 8000);
       } else {
-        res.textContent = '✕ ' + (row?.message || 'CODE không hợp lệ hoặc đã sử dụng.');
-        res.style.color = 'red';
+        const msg = row?.message || 'CODE không hợp lệ hoặc đã được sử dụng.';
+        window.showRedeemResult('error', 'KÍCH HOẠT THẤT BẠI', msg);
+        codeInput.focus();
       }
     } catch(e){
-      res.textContent = '✕ Lỗi: ' + e.message;
-      res.style.color = 'red';
+      window.showRedeemResult('error', 'Lỗi kết nối', e.message || 'Không rõ nguyên nhân. Vui lòng thử lại.');
+    } finally {
+      if(btn){ btn.disabled = false; }
     }
   };
 
@@ -623,7 +734,7 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
      GỌI GROQ API
      ============================================================ */
   async function callGroqAPI(message, history){
-    await refreshApiConfig(); // Refresh mỗi lần để lấy key mới nhất
+    await refreshApiConfig();
 
     const messages = [{ role: 'system', content: SYSTEM_PROMPT }];
     for(const h of history.slice(-10)){
@@ -903,6 +1014,22 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
     bind('btnRedeem', 'click', () => window.redeemCode());
     bind('btnVersion', 'click', () => window.runVersionCheck());
     bind('composerForm', 'submit', (e) => window.sendMessage(e));
+
+    const codeInput = $('codeInput');
+    if(codeInput){
+      codeInput.addEventListener('keydown', function(e){
+        if(e.key === 'Enter'){
+          e.preventDefault();
+          window.redeemCode();
+        }
+      });
+      codeInput.addEventListener('input', function(){
+        const box = $('redeemResult');
+        if(box && box.classList.contains('show') && !box.classList.contains('loading')){
+          box.classList.remove('show');
+        }
+      });
+    }
 
     const prompt = $('prompt');
     if(prompt){
