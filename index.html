@@ -183,6 +183,82 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
   padding: 2px 10px;
   border-radius: 8px;
 }
+
+/* Modal nhập key */
+.key-modal {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,.6);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 20px;
+  backdrop-filter: blur(4px);
+}
+.key-modal.show { display: flex; }
+.key-modal-content {
+  background: white;
+  border-radius: 20px;
+  padding: 28px;
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+  animation: modalIn .3s ease-out;
+}
+@keyframes modalIn {
+  from { transform: scale(.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.key-modal-content .icon {
+  width: 64px; height: 64px;
+  margin: 0 auto 16px;
+  background: linear-gradient(135deg,#fef3c7,#fde68a);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.key-modal-content .icon svg {
+  width: 32px; height: 32px;
+  stroke: #92400e;
+  stroke-width: 2;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.key-modal-content h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  color: #171717;
+}
+.key-modal-content p {
+  color: #666;
+  font-size: 14px;
+  margin: 0 0 20px;
+  line-height: 1.5;
+}
+.key-modal-content input {
+  margin-bottom: 12px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+.key-modal-content .primary {
+  margin-top: 8px;
+}
+.key-modal-content .close-link {
+  display: block;
+  margin-top: 14px;
+  color: #888;
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.key-modal-content .close-link:hover {
+  color: #171717;
+}
 </style>
 </head>
 <body>
@@ -202,6 +278,7 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
   <symbol id="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
   <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><circle cx="12" cy="8" r="0.5" fill="currentColor"/></symbol>
   <symbol id="icon-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h6M9 14h6"/></symbol>
+  <symbol id="icon-key" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></symbol>
 </svg>
 
 <section id="login" class="auth">
@@ -256,7 +333,7 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
     <div class="welcome">
       <h2>Xin chào 👋</h2>
       <p>Tôi là BẰNG AI — trợ lý thông minh của bạn. Hỏi tôi bất cứ điều gì!</p>
-      <p style="font-size:13px;color:#16a34a;margin-top:12px">💬 Mỗi tin nhắn tốn 1 lượt chat. Lượt reset 50 lúc 12h đêm giờ VN.</p>
+      <p style="font-size:13px;color:#16a34a;margin-top:12px">💬 Mỗi tin nhắn tốn 1 lượt chat. Hết lượt → nhập key để tiếp tục.</p>
     </div>
   </div>
   <form class="composer" id="composerForm">
@@ -281,12 +358,12 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
   </button>
   <div class="diag-box" id="diagBox"></div>
   <hr style="margin:24px 0;border:0;border-top:1px solid #eee">
-  <h3>🎟 Kích hoạt bằng CODE</h3>
-  <p>Nhập mã kích hoạt để nhận thêm lượt chat.</p>
-  <input id="codeInput" placeholder="NHẬP CODE">
+  <h3>🔑 Nhập KEY</h3>
+  <p>Nhập key để nhận thêm lượt chat.</p>
+  <input id="keyInput" placeholder="BANG_AI_XXXX_XXXX">
   <button class="primary" id="btnRedeem" type="button">
-    <svg width="18" height="18" style="stroke:white;stroke-width:2;fill:none"><use href="#icon-ticket"/></svg>
-    KÍCH HOẠT
+    <svg width="18" height="18" style="stroke:white;stroke-width:2;fill:none"><use href="#icon-key"/></svg>
+    KÍCH HOẠT KEY
   </button>
   <div class="redeem-result" id="redeemResult" role="status" aria-live="polite">
     <svg id="redeemIcon"><use href="#icon-info"/></svg>
@@ -309,6 +386,30 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
 <div class="turns-toast" id="turnsToast">
   <svg><use href="#icon-coin"/></svg>
   <span>Đã cộng <span class="amount" id="toastAmount">+0</span> lượt</span>
+</div>
+
+<!-- Modal nhập key khi hết lượt -->
+<div class="key-modal" id="keyModal">
+  <div class="key-modal-content">
+    <div class="icon">
+      <svg><use href="#icon-key"/></svg>
+    </div>
+    <h2>Hết lượt chat</h2>
+    <p>Bạn đã dùng hết lượt chat. Nhập key để nhận thêm lượt.</p>
+    <input id="modalKeyInput" placeholder="BANG_AI_XXXX_XXXX">
+    <button class="primary" id="btnModalRedeem" type="button">
+      <svg width="18" height="18" style="stroke:white;stroke-width:2;fill:none"><use href="#icon-key"/></svg>
+      KÍCH HOẠT KEY
+    </button>
+    <div class="redeem-result" id="modalResult" style="margin-top:12px">
+      <svg id="modalIcon"><use href="#icon-info"/></svg>
+      <div>
+        <span class="rr-title" id="modalTitle"></span>
+        <span class="rr-detail" id="modalDetail"></span>
+      </div>
+    </div>
+    <a class="close-link" id="modalClose">Để sau</a>
+  </div>
 </div>
 
 <script>
@@ -396,7 +497,7 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
       return;
     }
     try {
-      const { data, error } = await window.__app.supabase.rpc('get_user_points');
+      const { data, error } = await window.__app.supabase.rpc('get_user_turns');
       if(error) throw error;
       const row = Array.isArray(data) ? data[0] : data;
       window.__app.turns = row?.turns ?? INITIAL_TURNS;
@@ -414,7 +515,7 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
       return { success: false, turns_left: 0, message: 'Chưa đăng nhập' };
     }
     try {
-      const { data, error } = await window.__app.supabase.rpc('spend_points', { p_amount: amount });
+      const { data, error } = await window.__app.supabase.rpc('spend_turn', { p_amount: amount });
       if(error) throw error;
       const row = Array.isArray(data) ? data[0] : data;
       if(row?.success){
@@ -605,7 +706,7 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
   window.newChat = function(){
     window.__app.currentSessionId = null;
     window.__app.conversationHistory = [];
-    $('messages').innerHTML = '<div class="welcome"><h2>Xin chào 👋</h2><p>Tôi là BẰNG AI — trợ lý thông minh của bạn. Hỏi tôi bất cứ điều gì!</p><p style="font-size:13px;color:#16a34a;margin-top:12px">💬 Mỗi tin nhắn tốn 1 lượt chat. Lượt reset 50 lúc 12h đêm giờ VN.</p></div>';
+    $('messages').innerHTML = '<div class="welcome"><h2>Xin chào 👋</h2><p>Tôi là BẰNG AI — trợ lý thông minh của bạn. Hỏi tôi bất cứ điều gì!</p><p style="font-size:13px;color:#16a34a;margin-top:12px">💬 Mỗi tin nhắn tốn 1 lượt chat. Hết lượt → nhập key để tiếp tục.</p></div>';
     $('sidebar').classList.remove('open');
   };
 
@@ -637,11 +738,11 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
     }
   };
 
-  window.showRedeemResult = function(type, title, detail){
-    const box = $('redeemResult');
-    const icon = $('redeemIcon');
-    const titleEl = $('redeemTitle');
-    const detailEl = $('redeemDetail');
+  window.showRedeemResult = function(type, title, detail, modal){
+    const box = modal ? $('modalResult') : $('redeemResult');
+    const icon = modal ? $('modalIcon') : $('redeemIcon');
+    const titleEl = modal ? $('modalTitle') : $('redeemTitle');
+    const detailEl = modal ? $('modalDetail') : $('redeemDetail');
     if(!box) return;
 
     box.className = 'redeem-result show ' + type;
@@ -658,35 +759,35 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
     detailEl.style.display = detail ? 'block' : 'none';
   };
 
-  window.redeemCode = async function(){
-    const codeInput = $('codeInput');
-    const code = codeInput.value.trim().toUpperCase();
+  window.redeemKey = async function(modal){
+    const input = modal ? $('modalKeyInput') : $('keyInput');
+    const key = input.value.trim().toUpperCase();
 
-    if(!code){
-      window.showRedeemResult('error', 'Chưa nhập CODE', 'Vui lòng nhập mã kích hoạt của bạn.');
-      codeInput.focus();
+    if(!key){
+      window.showRedeemResult('error', 'Chưa nhập KEY', 'Vui lòng nhập key của bạn.', modal);
+      input.focus();
       return;
     }
-    if(code.length < 4){
-      window.showRedeemResult('error', 'CODE quá ngắn', 'Mã kích hoạt phải có ít nhất 4 ký tự.');
-      codeInput.focus();
+    if(key.length < 10){
+      window.showRedeemResult('error', 'KEY quá ngắn', 'Key phải có ít nhất 10 ký tự.', modal);
+      input.focus();
       return;
     }
 
     if(!window.__app.supabase){
-      window.showRedeemResult('error', 'Chưa kết nối máy chủ', 'Vui lòng kiểm tra mạng và thử lại.');
+      window.showRedeemResult('error', 'Chưa kết nối máy chủ', 'Vui lòng kiểm tra mạng và thử lại.', modal);
       return;
     }
 
     const oldTurns = window.__app.turns;
 
-    window.showRedeemResult('loading', 'Đang kiểm tra CODE...', 'Vui lòng đợi trong giây lát.');
+    window.showRedeemResult('loading', 'Đang kiểm tra KEY...', 'Vui lòng đợi trong giây lát.', modal);
 
-    const btn = $('btnRedeem');
+    const btn = modal ? $('btnModalRedeem') : $('btnRedeem');
     if(btn){ btn.disabled = true; }
 
     try {
-      const { data, error } = await window.__app.supabase.rpc('redeem_code_full', { p_code: code });
+      const { data, error } = await window.__app.supabase.rpc('redeem_key', { p_key: key });
 
       if(error){
         let msg = error.message || 'Lỗi không xác định';
@@ -695,7 +796,7 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
         } else if(/permission denied/i.test(msg)){
           msg = 'Không có quyền truy cập. Liên hệ quản trị viên.';
         }
-        window.showRedeemResult('error', 'Không thể kích hoạt', msg);
+        window.showRedeemResult('error', 'Không thể kích hoạt', msg, modal);
         return;
       }
 
@@ -705,11 +806,10 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
         let detail = '';
         if(row.turns) detail += '🎁 Bạn nhận được ' + window.formatTurns(row.turns) + ' lượt chat.\n';
         if(row.total_turns) detail += '💬 Tổng lượt chat: ' + window.formatTurns(row.total_turns) + '\n';
-        if(row.content) detail += '📝 ' + row.content + '\n';
-        detail += 'Mã đã được kích hoạt thành công.';
-        window.showRedeemResult('success', 'KÍCH HOẠT THÀNH CÔNG!', detail.trim());
+        detail += 'Key đã được kích hoạt thành công.';
+        window.showRedeemResult('success', 'KÍCH HOẠT THÀNH CÔNG!', detail.trim(), modal);
 
-        codeInput.value = '';
+        input.value = '';
         await window.loadTurns();
         window.updateTurnsUI();
 
@@ -719,23 +819,31 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
           window.animateTurnsAdded(added, oldTurns, newTurns);
         }
 
-        setTimeout(() => {
-          const box = $('redeemResult');
-          if(box && box.classList.contains('success')){
-            box.classList.remove('show');
-          }
-        }, 8000);
+        if(modal){
+          setTimeout(() => {
+            $('keyModal').classList.remove('show');
+          }, 2000);
+        } else {
+          setTimeout(() => {
+            const box = $('redeemResult');
+            if(box && box.classList.contains('success')){
+              box.classList.remove('show');
+            }
+          }, 8000);
+        }
       } else {
-        const msg = row?.message || 'CODE không hợp lệ hoặc đã được sử dụng.';
-        window.showRedeemResult('error', 'KÍCH HOẠT THẤT BẠI', msg);
-        codeInput.focus();
+        const msg = row?.message || 'KEY không hợp lệ hoặc đã được sử dụng.';
+        window.showRedeemResult('error', 'KÍCH HOẠT THẤT BẠI', msg, modal);
+        input.focus();
       }
     } catch(e){
-      window.showRedeemResult('error', 'Lỗi kết nối', e.message || 'Không rõ nguyên nhân. Vui lòng thử lại.');
+      window.showRedeemResult('error', 'Lỗi kết nối', e.message || 'Không rõ nguyên nhân. Vui lòng thử lại.', modal);
     } finally {
       if(btn){ btn.disabled = false; }
     }
   };
+
+  window.redeemCode = () => window.redeemKey(false);
 
   const SYSTEM_PROMPT = `Bạn là BANG AI — trợ lý trí tuệ nhân tạo thông minh, thân thiện và hài hước có duyên.
 
@@ -847,7 +955,7 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
     }
 
     try {
-      const { data, error } = await window.__app.supabase.rpc('get_user_points');
+      const { data, error } = await window.__app.supabase.rpc('get_user_turns');
       if(error) throw error;
       const row = Array.isArray(data) ? data[0] : data;
       add('Lượt chat', true, `✓ ${window.formatTurns(row?.turns || 0)} lượt`);
@@ -940,12 +1048,10 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
     if(!msg || !window.__app.currentUser) return;
 
     if(window.__app.turns < TURN_COST){
-      const b = window.addBubble(
-        '💬 Bạn đã hết lượt chat! Lượt sẽ được nạp lại 50 lúc 12h đêm giờ Việt Nam.\n' +
-        'Còn lại: ' + window.formatTurns(window.__app.turns) + ' lượt.',
-        'ai'
-      );
-      b.style.color = '#b91c1c';
+      $('keyModal').classList.add('show');
+      $('modalKeyInput').value = '';
+      $('modalResult').classList.remove('show');
+      setTimeout(() => $('modalKeyInput').focus(), 100);
       return;
     }
 
@@ -955,9 +1061,15 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
 
     const spendResult = await window.spendTurn(TURN_COST);
     if(!spendResult?.success){
-      const b = window.addBubble('💬 ' + (spendResult?.message || 'Không đủ lượt chat'), 'ai');
+      const b = window.addBubble('💬 ' + (spendResult?.message || 'Hết lượt chat'), 'ai');
       b.style.color = '#b91c1c';
       $('sendBtn').disabled = false;
+      if(spendResult?.message?.includes('Hết lượt')){
+        $('keyModal').classList.add('show');
+        $('modalKeyInput').value = '';
+        $('modalResult').classList.remove('show');
+        setTimeout(() => $('modalKeyInput').focus(), 100);
+      }
       return;
     }
 
@@ -1044,25 +1156,46 @@ header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;
     bind('btnLogout',     'click', () => window.logout());
     bind('btnBackSettings', 'click', () => window.backChat());
     bind('btnBackHistory',  'click', () => window.backChat());
-    bind('btnRedeem', 'click', () => window.redeemCode());
+    bind('btnRedeem', 'click', () => window.redeemKey(false));
+    bind('btnModalRedeem', 'click', () => window.redeemKey(true));
     bind('btnVersion', 'click', () => window.runVersionCheck());
     bind('composerForm', 'submit', (e) => window.sendMessage(e));
 
-    const codeInput = $('codeInput');
-    if(codeInput){
-      codeInput.addEventListener('keydown', function(e){
+    const keyInput = $('keyInput');
+    if(keyInput){
+      keyInput.addEventListener('keydown', function(e){
         if(e.key === 'Enter'){
           e.preventDefault();
-          window.redeemCode();
+          window.redeemKey(false);
         }
       });
-      codeInput.addEventListener('input', function(){
+      keyInput.addEventListener('input', function(){
         const box = $('redeemResult');
         if(box && box.classList.contains('show') && !box.classList.contains('loading')){
           box.classList.remove('show');
         }
       });
     }
+
+    const modalKeyInput = $('modalKeyInput');
+    if(modalKeyInput){
+      modalKeyInput.addEventListener('keydown', function(e){
+        if(e.key === 'Enter'){
+          e.preventDefault();
+          window.redeemKey(true);
+        }
+      });
+      modalKeyInput.addEventListener('input', function(){
+        const box = $('modalResult');
+        if(box && box.classList.contains('show') && !box.classList.contains('loading')){
+          box.classList.remove('show');
+        }
+      });
+    }
+
+    bind('modalClose', 'click', () => {
+      $('keyModal').classList.remove('show');
+    });
 
     const prompt = $('prompt');
     if(prompt){
